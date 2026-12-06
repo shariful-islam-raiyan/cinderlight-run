@@ -1,0 +1,104 @@
+{
+ "quality": "medium",
+ "note": "real three.js counts, software rendering; FPS not measured",
+ "worstCalls": 476,
+ "worstTris": 386552,
+ "rows": [
+  {
+   "rep": 0,
+   "view": "downtown night (probe view)",
+   "calls": 456,
+   "tris": 352914,
+   "vehicles": 22,
+   "actors": 40
+  },
+  {
+   "rep": 0,
+   "view": "downtown day, wide junction",
+   "calls": 378,
+   "tris": 281178,
+   "vehicles": 22,
+   "actors": 40
+  },
+  {
+   "rep": 0,
+   "view": "glass district dusk",
+   "calls": 409,
+   "tris": 329811,
+   "vehicles": 22,
+   "actors": 40
+  },
+  {
+   "rep": 0,
+   "view": "Pier Nine boulevard",
+   "calls": 363,
+   "tris": 357134,
+   "vehicles": 22,
+   "actors": 40
+  },
+  {
+   "rep": 0,
+   "view": "beach sunset",
+   "calls": 182,
+   "tris": 206237,
+   "vehicles": 22,
+   "actors": 40
+  },
+  {
+   "rep": 0,
+   "view": "rain night, long street",
+   "calls": 429,
+   "tris": 329194,
+   "vehicles": 22,
+   "actors": 40
+  },
+  {
+   "rep": 1,
+   "view": "downtown night (probe view)",
+   "calls": 476,
+   "tris": 368183,
+   "vehicles": 22,
+   "actors": 40
+  },
+  {
+   "rep": 1,
+   "view": "downtown day, wide junction",
+   "calls": 368,
+   "tris": 269501,
+   "vehicles": 22,
+   "actors": 40
+  },
+  {
+   "rep": 1,
+   "view": "glass district dusk",
+   "calls": 355,
+   "tris": 299014,
+   "vehicles": 22,
+   "actors": 40
+  },
+  {
+   "rep": 1,
+   "view": "Pier Nine boulevard",
+   "calls": 375,
+   "tris": 386552,
+   "vehicles": 22,
+   "actors": 40
+  },
+  {
+   "rep": 1,
+   "view": "beach sunset",
+   "calls": 185,
+   "tris": 217395,
+   "vehicles": 22,
+   "actors": 40
+  },
+  {
+   "rep": 1,
+   "view": "rain night, long street",
+   "calls": 417,
+   "tris": 335202,
+   "vehicles": 22,
+   "actors": 40
+  }
+ ]
+}

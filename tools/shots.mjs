@@ -1,0 +1,32 @@
+// Visual capture: node tools/shots.mjs <outdir>   (needs built dist/ + Chrome; CHROME_PATH optional)
+import puppeteer from 'puppeteer-core';
+import { preview } from 'vite';
+import fs from 'node:fs';
+const out = process.argv[2] || 'screenshots/after';
+const quality = process.argv[3] || 'high';
+const CHROME = process.env.CHROME_PATH || ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', 'C:/Program Files/Google/Chrome/Application/chrome.exe'].find((p) => fs.existsSync(p));
+fs.mkdirSync(out, { recursive: true });
+const server = await preview({ root: process.cwd(), preview: { port: 4185, host: '127.0.0.1', strictPort: true } });
+const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new', args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'], defaultViewport: { width: 1280, height: 720 } });
+const page = await browser.newPage(); const errs = [];
+page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); page.on('pageerror', (e) => errs.push('PE ' + e.message));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+await page.evaluateOnNewDocument((q) => { try { localStorage.setItem('cinderlight-run-settings-v1', JSON.stringify({ quality: q, post: true, sens: 1, music: 0, sfx: 0, fps: false, weather: 'clear', cutscenes: false })); } catch {} }, quality);
+await page.goto('http://127.0.0.1:4185/?debug=1'); await page.waitForFunction(() => window.__game?.state === 'menu', { timeout: 180000 });
+await sleep(2500); await page.screenshot({ path: `${out}/00_menu.png` });
+await page.evaluate(() => { const g = window.__game; g.startNewGame(); g.god = true; });
+async function shot(name, fn, wait = 1500) { await page.evaluate(fn); await sleep(wait); await page.screenshot({ path: `${out}/${name}.png` }); console.log('shot', name); }
+const W = (h, w) => `const g=window.__game; if(g.setTimeOfDay) g.setTimeOfDay(${h}); else g.sky.hour=${h}; if(g.setWeather) g.setWeather('${w}'); g.sky.frozen=true;`;
+await shot('01_day', new Function(W(13, 'clear') + 'g.placePlayerAt(-470,-470); g.camYaw=2.3; g.camPitch=0.25; g.advance(3);'));
+await shot('02_sunset', new Function(W(18.4, 'clear') + 'g.placePlayerAt(240,-20); g.camYaw=0.5; g.camPitch=0.12; g.advance(3);'));
+await shot('03_night', new Function(W(22, 'clear') + 'g.placePlayerAt(-470,-470); g.camYaw=2.3; g.camPitch=0.25; g.advance(3);'));
+await shot('04_rain', new Function(W(21.5, 'rain') + 'g.placePlayerAt(-160,-80); g.camYaw=0.4; g.camPitch=0.2; g.advance(6);'), 2000);
+await shot('05_driving', new Function(W(18.6, 'clear') + 'g.placePlayerAt(-160,-80); const v=g.ensurePlayerCar("sports",0xff3fb4); g.enterVehicle(v); g.camYaw=v.heading; g.advance(8);'));
+await shot('06_shooting', new Function(W(22.5, 'clear') + 'g.player.vehicle&&g.exitVehicle(true); g.placePlayerAt(-300,-300); g.save.weapons=["pistol","smg","arc"]; g.player.setWeapon("smg"); g.camYaw=0.8; g.advance(1); g["fireWeapon"](); g["fireWeapon"]();'), 400);
+await shot('07_police', new Function(W(22, 'clear') + 'g.placePlayerAt(-160,-80); const v=g.ensurePlayerCar("sports",0x2255ff); g.enterVehicle(v); g.god=false; g.heat=3; g.advance(14); g.god=true;'), 1500);
+await shot('08_ch1_mission', new Function(W(21, 'clear') + 'g.player.vehicle&&g.exitVehicle(true); g.police.reset(); g.heat=0; g.missions.startFromMenu("1.2"); let n=0; while(g.state==="dialogue"&&n++<12) g.ui.nextLine(); g.advance(4);'));
+await shot('09_late_mission', new Function(W(23.5, 'rain') + 'g.missions.abort(); g.save.completed=Array.from({length:27},(_,i)=>(Math.floor(i/3)+1)+"."+(i%3+1)); g.missions.startFromMenu("10.1"); let n=0; while(g.state==="dialogue"&&n++<12) g.ui.nextLine(); g.advance(4);'), 2000);
+await shot('10_cutscene', new Function(W(19.2, 'clear') + 'g.missions.abort(); g.settings.cutscenes=true; g.save.completed=[]; g.missions.startFromMenu("1.1"); g.advance(2);'), 2500);
+await shot('11_hud_minimap', new Function(W(20.5, 'clear') + 'g.settings.cutscenes=false; let n=0; while(g.state==="dialogue"&&n++<14) g.ui.nextLine(); g.placePlayerAt(-160,-80); const v=g.ensurePlayerCar("coupe",0xd4ac0d); g.enterVehicle(v); g.camYaw=v.heading; g.advance(5);'), 1800);
+console.log('errors:', errs.slice(0, 5));
+await browser.close(); await server.close();

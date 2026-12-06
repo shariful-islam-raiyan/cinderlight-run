@@ -1,0 +1,49 @@
+walk_speed_4.8 {"bodySpeed":4.8,"contactFrames":111,"slideMean":0.059,"slideP90":0.085,"minFootY":-0.016,"kneeRange":[0.132,1.475],"armSwingRange":[-0.576,0.496],"hipBob":0.067,"slideRatio":0.012}
+sprint_8.6 {"bodySpeed":8.6,"contactFrames":67,"slideMean":0.174,"slideP90":0.36,"minFootY":-0.018,"kneeRange":[0.132,1.814],"armSwingRange":[-1.054,0.974],"hipBob":0.068,"slideRatio":0.02}
+armed_walk {"bodySpeed":4,"contactFrames":137,"slideMean":0.046,"slideP90":0.072,"minFootY":-0.015,"kneeRange":[0.132,1.304],"armSwingRange":[-1.366,-1.012],"hipBob":0.116,"slideRatio":0.012}
+armed_backpedal {"bodySpeed":4,"contactFrames":113,"slideMean":0.048,"slideP90":0.074,"minFootY":-0.015,"kneeRange":[0.132,1.302],"armSwingRange":[-1.366,-1.012],"hipBob":0.116,"slideRatio":0.012}
+armed_strafe {"bodySpeed":4,"contactFrames":114,"slideMean":0.047,"slideP90":0.074,"minFootY":-0.015,"kneeRange":[0.132,1.302],"armSwingRange":[-1.33,-0.789],"hipBob":0.115,"slideRatio":0.012}
+enter/exit trials: 20, failed: 0
+max pop 0.109 max handGap 0.037 enterT 1.2 1.88
+world {"frames":2700,"overlapFrames":0,"maxPen":0,"pairs":[],"jitter":0,"redViolations":0,"redChecks":53,"violationLog":[],"removedStuck":0,"carCount":[51,51],"pedCrossRed":0,"pedCrossChecks":0,"headFlips":0,"pedMax":40,"pedStuckCount":0}
+chase {"stuckPolice":0,"maxStuckT":4.466666666666661,"maxCars":8,"roadblocks":2,"samples":6230,"stuckEvents":[],"minDist":2.8042183779358822,"rammed":0,"pilotLaps":1,"avgPoliceSpeed":17.2,"stars":0}
+cam spots {"wall":{"x":-416.55310896111655,"z":-454.5,"note":"wall face 1.2 m"},"corner":{"x":-412.4244349186588,"z":-93.89852776113898,"note":"outer building corner"},"alley":{"x":-440.55401736565864,"z":54.5,"note":"alley gap 6.6 m"},"pole":{"x":-489.07,"z":-569.07,"note":"pole/sign post h8.0"},"wallTight":{"x":-415.9301198820583,"z":-262.5,"note":"wall face 0.85 m (tight)"}}
+  wall_face_sweep {"n":360,"minD":1.31,"maxDist":5.21,"inBuilding":0,"underRoad":0,"inVehicle":0,"losBlocked":0,"maxJump":0.13,"bigJumps":0,"maxFovStep":0.01,"lastFov":65.00000000000009,"shoulderRange":[0.35,0.35],"sideSwaps":0,"vehBlockSeen":false,"note":"wall face 1.2 m"}
+  outer_corner_sweep {"n":360,"minD":1.44,"maxDist":5.18,"inBuilding":0,"underRoad":0,"inVehicle":0,"losBlocked":0,"maxJump":0.14,"bigJumps":0,"maxFovStep":0,"lastFov":65.00000000000009,"shoulderRange":[0.35,0.35],"sideSwaps":0,"vehBlockSeen":false,"note":"outer building corner"}
+  alley_sweep {"n":360,"minD":2.85,"maxDist":5.14,"inBuilding":0,"underRoad":0,"inVehicle":0,"losBlocked":0,"maxJump":0.12,"bigJumps":0,"maxFovStep":0,"lastFov":65.00000000000009,"shoulderRange":[0.35,0.35],"sideSwaps":0,"vehBlockSeen":false,"note":"alley gap 6.6 m"}
+  pole_sweep {"n":360,"minD":5.19,"maxDist":5.21,"inBuilding":0,"underRoad":0,"inVehicle":0,"losBlocked":0,"maxJump":0.09,"bigJumps":0,"maxFovStep":0,"lastFov":65.00000000000009,"shoulderRange":[0.35,0.35],"sideSwaps":0,"vehBlockSeen":false,"note":"pole/sign post h8.0"}
+  wall_tight_sweep {"n":360,"minD":1.15,"maxDist":5.19,"inBuilding":0,"underRoad":0,"inVehicle":0,"losBlocked":0,"maxJump":0.15,"bigJumps":0,"maxFovStep":0,"lastFov":65.00000000000009,"shoulderRange":[0.35,0.35],"sideSwaps":0,"vehBlockSeen":false,"note":"wall face 0.85 m (tight)"}
+  aim_near_wall {"n":360,"minD":1.19,"maxDist":2.6,"inBuilding":0,"underRoad":0,"inVehicle":0,"losBlocked":0,"maxJump":0.14,"bigJumps":0,"maxFovStep":0.76,"lastFov":46.00000000000385,"shoulderRange":[0.76,1],"sideSwaps":0,"vehBlockSeen":false,"note":"wall face 1.2 m"}
+  aim_wall_tight {"n":360,"minD":1.02,"maxDist":2.6,"inBuilding":0,"underRoad":0,"inVehicle":0,"losBlocked":0,"maxJump":0.09,"bigJumps":0,"maxFovStep":0.73,"lastFov":46.00000000000378,"shoulderRange":[0.55,1],"sideSwaps":0,"vehBlockSeen":false,"note":"wall face 0.85 m (tight)"}
+  aim_in_alley {"n":360,"minD":2.6,"maxDist":3.23,"inBuilding":0,"underRoad":0,"inVehicle":0,"losBlocked":0,"maxJump":0.09,"bigJumps":0,"maxFovStep":0.73,"lastFov":46.00000000000378,"shoulderRange":[0.76,1],"sideSwaps":0,"vehBlockSeen":false,"note":"alley gap 6.6 m"}
+  aim_at_corner {"n":360,"minD":1.33,"maxDist":2.6,"inBuilding":0,"underRoad":0,"inVehicle":0,"losBlocked":0,"maxJump":0.14,"bigJumps":0,"maxFovStep":0.73,"lastFov":46.00000000000378,"shoulderRange":[0.76,1],"sideSwaps":0,"vehBlockSeen":false,"note":"outer building corner"}
+  beside_truck_sweep {"n":360,"minD":3.25,"maxDist":5.28,"inBuilding":0,"underRoad":0,"inVehicle":0,"losBlocked":0,"maxJump":0.11,"bigJumps":0,"maxFovStep":0.05,"lastFov":64.99999999999991,"shoulderRange":[0.35,0.35],"sideSwaps":0,"vehBlockSeen":false,"note":"player 1.8 m beside parked truck"}
+cam fails []
+  car_entry_exit {"n":460,"minD":5.212,"maxD":11.433,"inBuilding":0,"underRoad":0,"inVehicle":0,"losBlocked":0,"maxJump":0.397,"bigJumps":0,"maxFovStep":0.075,"maxYawStep":0,"enterEnd":{"seated":true,"driveK":1,"dist":8.2},"driveKMonotonicOnEnter":true,"exitEndDriveK":0}
+  driving_turns {"n":300,"minD":8.182,"maxD":12.843,"inBuilding":0,"underRoad":0,"inVehicle":0,"losBlocked":0,"maxJump":0.541,"bigJumps":0,"maxFovStep":0.459,"maxYawStep":0.035,"topSpeed":18.4,"seated":true}
+  reverse {"n":420,"minD":7.431,"maxD":8.252,"inBuilding":0,"underRoad":0,"inVehicle":0,"losBlocked":0,"maxJump":0.307,"bigJumps":0,"maxFovStep":0.105,"maxYawStep":0,"maxReverseSpeed":-18.3}
+cam2 fails []
+cinema shots checked: 280, failing: 0
+sequence idle 8
+sequence walk 12
+sequence run 12
+sequence aim 6
+sequence aim_walk 10
+sequence shoot 10
+sequence lowready 10
+sequence aim_blend 12
+sequence hit 10
+sequence death 10
+sequence enter 16
+sequence drive 12
+sequence exit 16
+junction {"J":{"x":-400,"z":-320},"t":27}
+sequence junction 16
+junction log ["508.2 g r pw2 pc0 cm0 cs0","509.7 g r pw2 pc0 cm0 cs0","511.2 y r pw2 pc0 cm0 cs0","512.7 y r pw3 pc0 cm0 cs0","514.2 y r pw3 pc0 cm0 cs0","515.7 y r pw4 pc0 cm1 cs0","517.2 r g pw0 pc3 cm1 cs0","518.7 r g pw0 pc4 cm0 cs0","520.2 r g pw0 pc4 cm0 cs0","521.7 r g pw0 pc4 cm1 cs0","523.2 r y pw0 pc4 cm1 cs0","524.7 r y pw0 pc4 cm0 cs1","526.2 r y pw1 pc1 cm0 cs1","527.7 r y pw1 pc1 cm0 cs1","529.2 g r pw0 pc1 cm1 cs0","530.7 g r pw0 pc1 cm1 cs0"]
+sequence chase 12
+sequence chase_wide 12
+chase log ["-3.5 -596.8 44 *4 cops3 stuck0","-2.7 -587.6 76 *4 cops4 stuck0","-2.1 -576.7 76 *4 cops4 stuck0","-1.6 -565.7 76 *4 cops5 stuck1","-1.4 -554.8 77 *4 cops5 stuck0","-1.2 -543.8 76 *4 cops5 stuck0","-1.3 -532.9 76 *4 cops6 stuck0","-1.4 -522 76 *4 cops6 stuck0","-1.8 -511.1 77 *4 cops6 stuck0","-2.2 -500.2 76 *4 cops6 stuck1","-2.9 -489.3 76 *4 cops6 stuck1","-2.9 -483.8 28 *4 cops6 stuck0"]
+sequence drift 16
+drift log ["90 13 0 -420 -560","90 28 0 -419 -560","90 43 0 -417 -560","90 57 0 -415 -560","90 61 0 -412 -560","77 48 -11 -409 -560","56 40 -29 -408 -558","37 35 -42 -408 -557","21 30 -51 -408 -555","20 19 -25 -409 -554","26 17 -8 -408 -553","29 2 -20 -408 -553","29 1 -9 -408 -553","29 1 -4 -408 -553","29 0 -3 -408 -553","29 0 -90 -408 -553"]
+sequence cutscene 12
+errors: []

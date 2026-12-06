@@ -1,0 +1,39 @@
+{
+  "generator": "assets_src/blender/build_all.py (Blender bpy 5.3) + glTF Transform (dedup, prune, draco)",
+  "licence": "Original Cinderlight Run assets, created for this project",
+  "cars": {
+    "sports": {
+      "url": "models/cars/car_sports.glb",
+      "origin": "blender-original"
+    },
+    "sedan": {
+      "url": "models/cars/car_sedan.glb",
+      "origin": "blender-original"
+    },
+    "police": {
+      "url": "models/cars/car_police.glb",
+      "origin": "blender-original"
+    },
+    "coupe": {
+      "url": "models/cars/car_coupe.glb",
+      "origin": "blender-original"
+    },
+    "van": {
+      "url": "models/cars/car_van.glb",
+      "origin": "blender-original"
+    },
+    "truck": {
+      "url": "models/cars/car_truck.glb",
+      "origin": "blender-original"
+    },
+    "armored": {
+      "url": "models/cars/car_armored.glb",
+      "origin": "blender-original"
+    }
+  },
+  "characters": {},
+  "characterParts": {
+    "url": "models/characters/char_parts.glb",
+    "origin": "blender-original"
+  }
+}

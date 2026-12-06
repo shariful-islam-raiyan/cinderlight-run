@@ -1,0 +1,744 @@
+{
+ "summary": {
+  "runs": 12,
+  "secs": 70,
+  "stars": 4,
+  "meanOfMeans": 24.21,
+  "minMean": 22.16,
+  "maxMean": 26.58,
+  "spreadPct": 18.3,
+  "maxSpeedAny": 37.4,
+  "spikes": 0,
+  "hardBrakes": 0,
+  "stuck": 0,
+  "teleports": 6,
+  "roadblocksMax": 4,
+  "minCloseFrames": 2595,
+  "nearestMean": 19.7,
+  "nearestSpreadPct": 252.2,
+  "nearestMedian": 10,
+  "nearestMedianSpreadPct": 232,
+  "maxSlowAny": 1.6,
+  "sdMean": 10.78,
+  "normSpreadPct": 27.3,
+  "playerMeans": [
+   19.76,
+   20.35,
+   19.89,
+   19.95,
+   19.54,
+   15.21,
+   19.37,
+   20.31,
+   20.24,
+   19.14,
+   19.14,
+   20.34
+  ]
+ },
+ "runs": [
+  {
+   "nearest": {
+    "mean": 56.3,
+    "sd": 58.67,
+    "p5": 5.2,
+    "p50": 30.1,
+    "p95": 173.9,
+    "max": 221.6
+   },
+   "speed": {
+    "mean": 24.86,
+    "sd": 10.8,
+    "p5": 2.6,
+    "p50": 28.5,
+    "p95": 36.6,
+    "max": 37.4
+   },
+   "gap": {
+    "mean": 146.18,
+    "sd": 68.32,
+    "p5": 38.2,
+    "p50": 153.5,
+    "p95": 271.4,
+    "max": 326.2
+   },
+   "playerSpeed": {
+    "mean": 19.76,
+    "sd": 3.72,
+    "p5": 10.2,
+    "p50": 21.1,
+    "p95": 21.3,
+    "max": 22.6
+   },
+   "samples": 5653,
+   "spikes": 0,
+   "spikeLog": [],
+   "stuck": 0,
+   "teleports": 0,
+   "roadblocks": 4,
+   "maxSpeed": 37.4,
+   "minGap": 2.4,
+   "closeFrames": 2595,
+   "contactFrames": 338,
+   "impacts": 5,
+   "repins": 1,
+   "hardBrakes": 0,
+   "cruisers": 12,
+   "cap": 39,
+   "stars": 4,
+   "causes": {
+    "just_spawned": 58,
+    "blocked_by_police:police": 65,
+    "reversing": 64,
+    "other": 112
+   },
+   "maxSlow": 1.6,
+   "episodes": []
+  },
+  {
+   "nearest": {
+    "mean": 8.2,
+    "sd": 3.15,
+    "p5": 4.7,
+    "p50": 7.7,
+    "p95": 13.2,
+    "max": 29.8
+   },
+   "speed": {
+    "mean": 24.86,
+    "sd": 10.36,
+    "p5": 3.4,
+    "p50": 27.2,
+    "p95": 36.5,
+    "max": 37.4
+   },
+   "gap": {
+    "mean": 223.22,
+    "sd": 167.05,
+    "p5": 36.7,
+    "p50": 173.7,
+    "p95": 603,
+    "max": 631.7
+   },
+   "playerSpeed": {
+    "mean": 20.35,
+    "sd": 2.26,
+    "p5": 15.5,
+    "p50": 21.1,
+    "p95": 21.3,
+    "max": 21.3
+   },
+   "samples": 4508,
+   "spikes": 0,
+   "spikeLog": [],
+   "stuck": 0,
+   "teleports": 0,
+   "roadblocks": 4,
+   "maxSpeed": 37.4,
+   "minGap": 2.4,
+   "closeFrames": 5996,
+   "contactFrames": 435,
+   "impacts": 8,
+   "repins": 0,
+   "hardBrakes": 0,
+   "cruisers": 8,
+   "cap": 39,
+   "stars": 4,
+   "causes": {
+    "just_spawned": 44,
+    "other": 136,
+    "reversing": 31
+   },
+   "maxSlow": 1.3,
+   "episodes": []
+  },
+  {
+   "nearest": {
+    "mean": 25.21,
+    "sd": 33.14,
+    "p5": 4,
+    "p50": 9.6,
+    "p95": 110.8,
+    "max": 131
+   },
+   "speed": {
+    "mean": 26.58,
+    "sd": 10.66,
+    "p5": 2.7,
+    "p50": 30.7,
+    "p95": 36.9,
+    "max": 37.4
+   },
+   "gap": {
+    "mean": 150.24,
+    "sd": 89.56,
+    "p5": 37.6,
+    "p50": 134.7,
+    "p95": 337.7,
+    "max": 397.4
+   },
+   "playerSpeed": {
+    "mean": 19.89,
+    "sd": 3.23,
+    "p5": 12.3,
+    "p50": 21.1,
+    "p95": 21.3,
+    "max": 22.8
+   },
+   "samples": 5628,
+   "spikes": 0,
+   "spikeLog": [],
+   "stuck": 0,
+   "teleports": 0,
+   "roadblocks": 4,
+   "maxSpeed": 37.4,
+   "minGap": 2.2,
+   "closeFrames": 3823,
+   "contactFrames": 612,
+   "impacts": 5,
+   "repins": 0,
+   "hardBrakes": 0,
+   "cruisers": 9,
+   "cap": 39,
+   "stars": 4,
+   "causes": {
+    "other": 193,
+    "reversing": 60,
+    "blocked_by_civ:truck": 6,
+    "just_spawned": 45
+   },
+   "maxSlow": 1.4,
+   "episodes": []
+  },
+  {
+   "nearest": {
+    "mean": 20.99,
+    "sd": 35.27,
+    "p5": 5,
+    "p50": 7.9,
+    "p95": 126.6,
+    "max": 154.9
+   },
+   "speed": {
+    "mean": 22.73,
+    "sd": 10.4,
+    "p5": 2.1,
+    "p50": 25.3,
+    "p95": 35.8,
+    "max": 36.6
+   },
+   "gap": {
+    "mean": 189.11,
+    "sd": 134.2,
+    "p5": 43.6,
+    "p50": 154.7,
+    "p95": 483.3,
+    "max": 521.1
+   },
+   "playerSpeed": {
+    "mean": 19.95,
+    "sd": 2.9,
+    "p5": 12.9,
+    "p50": 21.1,
+    "p95": 21.3,
+    "max": 21.3
+   },
+   "samples": 5605,
+   "spikes": 0,
+   "spikeLog": [],
+   "stuck": 0,
+   "teleports": 0,
+   "roadblocks": 4,
+   "maxSpeed": 36.6,
+   "minGap": 3.7,
+   "closeFrames": 4454,
+   "contactFrames": 583,
+   "impacts": 6,
+   "repins": 0,
+   "hardBrakes": 0,
+   "cruisers": 8,
+   "cap": 39,
+   "stars": 4,
+   "causes": {
+    "no_path": 18,
+    "other": 226,
+    "reversing": 77,
+    "just_spawned": 30
+   },
+   "maxSlow": 1.3,
+   "episodes": []
+  },
+  {
+   "nearest": {
+    "mean": 18.58,
+    "sd": 26.26,
+    "p5": 4.3,
+    "p50": 8.4,
+    "p95": 71.6,
+    "max": 155.4
+   },
+   "speed": {
+    "mean": 24.02,
+    "sd": 11.07,
+    "p5": 2.2,
+    "p50": 26.6,
+    "p95": 36.9,
+    "max": 37.4
+   },
+   "gap": {
+    "mean": 159.54,
+    "sd": 90.39,
+    "p5": 38.5,
+    "p50": 144.2,
+    "p95": 324.9,
+    "max": 402.4
+   },
+   "playerSpeed": {
+    "mean": 19.54,
+    "sd": 3.66,
+    "p5": 10.1,
+    "p50": 21.1,
+    "p95": 21.3,
+    "max": 21.3
+   },
+   "samples": 5675,
+   "spikes": 0,
+   "spikeLog": [],
+   "stuck": 0,
+   "teleports": 1,
+   "roadblocks": 4,
+   "maxSpeed": 37.4,
+   "minGap": 2.6,
+   "closeFrames": 3982,
+   "contactFrames": 654,
+   "impacts": 10,
+   "repins": 0,
+   "hardBrakes": 0,
+   "cruisers": 9,
+   "cap": 39,
+   "stars": 4,
+   "causes": {
+    "other": 222,
+    "reversing": 76,
+    "blocked_by_police:police": 2,
+    "blocked_by_civ:truck": 2,
+    "just_spawned": 45
+   },
+   "maxSlow": 1.3,
+   "episodes": []
+  },
+  {
+   "nearest": {
+    "mean": 6.53,
+    "sd": 2.79,
+    "p5": 2.7,
+    "p50": 7.3,
+    "p95": 11.4,
+    "max": 13.2
+   },
+   "speed": {
+    "mean": 22.16,
+    "sd": 11.43,
+    "p5": 1.8,
+    "p50": 23.1,
+    "p95": 36.5,
+    "max": 37.4
+   },
+   "gap": {
+    "mean": 108.7,
+    "sd": 53.67,
+    "p5": 37,
+    "p50": 99.7,
+    "p95": 202.7,
+    "max": 221.6
+   },
+   "playerSpeed": {
+    "mean": 15.21,
+    "sd": 8.66,
+    "p5": 0.3,
+    "p50": 21,
+    "p95": 21.3,
+    "max": 21.3
+   },
+   "samples": 4170,
+   "spikes": 0,
+   "spikeLog": [],
+   "stuck": 0,
+   "teleports": 0,
+   "roadblocks": 4,
+   "maxSpeed": 37.4,
+   "minGap": 2.2,
+   "closeFrames": 6430,
+   "contactFrames": 1987,
+   "impacts": 13,
+   "repins": 0,
+   "hardBrakes": 0,
+   "cruisers": 8,
+   "cap": 39,
+   "stars": 4,
+   "causes": {
+    "just_spawned": 59,
+    "other": 95,
+    "reversing": 57,
+    "blocked_by_civ:van": 73
+   },
+   "maxSlow": 1.3,
+   "episodes": []
+  },
+  {
+   "nearest": {
+    "mean": 21.7,
+    "sd": 32.97,
+    "p5": 3.4,
+    "p50": 8.7,
+    "p95": 118.2,
+    "max": 138.3
+   },
+   "speed": {
+    "mean": 22.94,
+    "sd": 10.55,
+    "p5": 2.4,
+    "p50": 24.9,
+    "p95": 36.1,
+    "max": 37.4
+   },
+   "gap": {
+    "mean": 164.69,
+    "sd": 110.79,
+    "p5": 39.5,
+    "p50": 137.4,
+    "p95": 397.5,
+    "max": 433.5
+   },
+   "playerSpeed": {
+    "mean": 19.37,
+    "sd": 4.24,
+    "p5": 9.3,
+    "p50": 21.1,
+    "p95": 21.3,
+    "max": 21.3
+   },
+   "samples": 5687,
+   "spikes": 0,
+   "spikeLog": [],
+   "stuck": 0,
+   "teleports": 1,
+   "roadblocks": 4,
+   "maxSpeed": 37.4,
+   "minGap": 2.2,
+   "closeFrames": 3701,
+   "contactFrames": 354,
+   "impacts": 6,
+   "repins": 0,
+   "hardBrakes": 0,
+   "cruisers": 10,
+   "cap": 39,
+   "stars": 4,
+   "causes": {
+    "other": 202,
+    "reversing": 53,
+    "blocked_by_police:police": 14,
+    "just_spawned": 60
+   },
+   "maxSlow": 1.3,
+   "episodes": []
+  },
+  {
+   "nearest": {
+    "mean": 18.83,
+    "sd": 27.22,
+    "p5": 4.5,
+    "p50": 7,
+    "p95": 85.6,
+    "max": 123.8
+   },
+   "speed": {
+    "mean": 25.07,
+    "sd": 10.65,
+    "p5": 2.7,
+    "p50": 28.4,
+    "p95": 36.2,
+    "max": 37.4
+   },
+   "gap": {
+    "mean": 135.35,
+    "sd": 84.78,
+    "p5": 38.1,
+    "p50": 109.7,
+    "p95": 296.2,
+    "max": 384.3
+   },
+   "playerSpeed": {
+    "mean": 20.31,
+    "sd": 2.46,
+    "p5": 14.3,
+    "p50": 21.1,
+    "p95": 21.3,
+    "max": 21.6
+   },
+   "samples": 4019,
+   "spikes": 0,
+   "spikeLog": [],
+   "stuck": 0,
+   "teleports": 2,
+   "roadblocks": 4,
+   "maxSpeed": 37.4,
+   "minGap": 2.5,
+   "closeFrames": 6602,
+   "contactFrames": 1177,
+   "impacts": 6,
+   "repins": 0,
+   "hardBrakes": 0,
+   "cruisers": 6,
+   "cap": 39,
+   "stars": 4,
+   "causes": {
+    "no_path": 3,
+    "reversing": 59,
+    "other": 141,
+    "blocked_by_police:police": 12
+   },
+   "maxSlow": 1.3,
+   "episodes": []
+  },
+  {
+   "nearest": {
+    "mean": 9.15,
+    "sd": 5.04,
+    "p5": 4.7,
+    "p50": 7.5,
+    "p95": 22,
+    "max": 33.4
+   },
+   "speed": {
+    "mean": 23.02,
+    "sd": 11.58,
+    "p5": 1.8,
+    "p50": 25.9,
+    "p95": 36.8,
+    "max": 37.4
+   },
+   "gap": {
+    "mean": 119.61,
+    "sd": 91.95,
+    "p5": 33.6,
+    "p50": 90.4,
+    "p95": 353.1,
+    "max": 451.2
+   },
+   "playerSpeed": {
+    "mean": 20.24,
+    "sd": 2.43,
+    "p5": 13.9,
+    "p50": 21.1,
+    "p95": 21.3,
+    "max": 21.5
+   },
+   "samples": 4096,
+   "spikes": 0,
+   "spikeLog": [],
+   "stuck": 0,
+   "teleports": 1,
+   "roadblocks": 4,
+   "maxSpeed": 37.4,
+   "minGap": 2.7,
+   "closeFrames": 6344,
+   "contactFrames": 896,
+   "impacts": 13,
+   "repins": 0,
+   "hardBrakes": 0,
+   "cruisers": 7,
+   "cap": 39,
+   "stars": 4,
+   "causes": {
+    "just_spawned": 29,
+    "reversing": 74,
+    "other": 183,
+    "no_path": 5
+   },
+   "maxSlow": 1.4,
+   "episodes": []
+  },
+  {
+   "nearest": {
+    "mean": 26.81,
+    "sd": 46.85,
+    "p5": 3.3,
+    "p50": 8.6,
+    "p95": 168.3,
+    "max": 177.5
+   },
+   "speed": {
+    "mean": 26.38,
+    "sd": 10.07,
+    "p5": 4.8,
+    "p50": 29.6,
+    "p95": 36.9,
+    "max": 37.4
+   },
+   "gap": {
+    "mean": 130.28,
+    "sd": 62.53,
+    "p5": 35.5,
+    "p50": 130.8,
+    "p95": 238.1,
+    "max": 257.1
+   },
+   "playerSpeed": {
+    "mean": 19.14,
+    "sd": 4.18,
+    "p5": 9.9,
+    "p50": 21.1,
+    "p95": 21.3,
+    "max": 21.3
+   },
+   "samples": 5118,
+   "spikes": 0,
+   "spikeLog": [],
+   "stuck": 0,
+   "teleports": 0,
+   "roadblocks": 4,
+   "maxSpeed": 37.4,
+   "minGap": 2.4,
+   "closeFrames": 4589,
+   "contactFrames": 976,
+   "impacts": 7,
+   "repins": 0,
+   "hardBrakes": 0,
+   "cruisers": 8,
+   "cap": 39,
+   "stars": 4,
+   "causes": {
+    "blocked_by_police:police": 19,
+    "other": 115,
+    "reversing": 12,
+    "just_spawned": 30,
+    "no_path": 2
+   },
+   "maxSlow": 1.3,
+   "episodes": []
+  },
+  {
+   "nearest": {
+    "mean": 13.74,
+    "sd": 14.43,
+    "p5": 3.9,
+    "p50": 8.1,
+    "p95": 52.1,
+    "max": 70.1
+   },
+   "speed": {
+    "mean": 25.21,
+    "sd": 10.39,
+    "p5": 3.8,
+    "p50": 28.2,
+    "p95": 36.2,
+    "max": 36.9
+   },
+   "gap": {
+    "mean": 121.85,
+    "sd": 67.6,
+    "p5": 37.3,
+    "p50": 110,
+    "p95": 273.4,
+    "max": 333.6
+   },
+   "playerSpeed": {
+    "mean": 19.14,
+    "sd": 4.03,
+    "p5": 10,
+    "p50": 21.1,
+    "p95": 21.3,
+    "max": 21.3
+   },
+   "samples": 4811,
+   "spikes": 0,
+   "spikeLog": [],
+   "stuck": 0,
+   "teleports": 1,
+   "roadblocks": 4,
+   "maxSpeed": 36.9,
+   "minGap": 2.5,
+   "closeFrames": 4816,
+   "contactFrames": 785,
+   "impacts": 6,
+   "repins": 0,
+   "hardBrakes": 0,
+   "cruisers": 10,
+   "cap": 39,
+   "stars": 4,
+   "causes": {
+    "reversing": 40,
+    "other": 70,
+    "blocked_by_police:police": 13,
+    "just_spawned": 60,
+    "no_path": 9
+   },
+   "maxSlow": 1.3,
+   "episodes": []
+  },
+  {
+   "nearest": {
+    "mean": 10.78,
+    "sd": 7.8,
+    "p5": 5,
+    "p50": 8.6,
+    "p95": 28.7,
+    "max": 47.9
+   },
+   "speed": {
+    "mean": 22.7,
+    "sd": 11.46,
+    "p5": 1.3,
+    "p50": 25.8,
+    "p95": 36.2,
+    "max": 37.4
+   },
+   "gap": {
+    "mean": 115.11,
+    "sd": 68.96,
+    "p5": 34.9,
+    "p50": 102.2,
+    "p95": 257.7,
+    "max": 323
+   },
+   "playerSpeed": {
+    "mean": 20.34,
+    "sd": 2.28,
+    "p5": 14.3,
+    "p50": 21.1,
+    "p95": 21.3,
+    "max": 21.3
+   },
+   "samples": 5447,
+   "spikes": 0,
+   "spikeLog": [],
+   "stuck": 0,
+   "teleports": 0,
+   "roadblocks": 4,
+   "maxSpeed": 37.4,
+   "minGap": 3.9,
+   "closeFrames": 4155,
+   "contactFrames": 414,
+   "impacts": 8,
+   "repins": 0,
+   "hardBrakes": 0,
+   "cruisers": 10,
+   "cap": 39,
+   "stars": 4,
+   "causes": {
+    "just_spawned": 67,
+    "other": 272,
+    "reversing": 70,
+    "blocked_by_police:police": 5,
+    "no_path": 9
+   },
+   "maxSlow": 1.3,
+   "episodes": []
+  }
+ ],
+ "gate": "FAIL",
+ "fails": [
+  "median nearest-cruiser distance spread 232 % between runs"
+ ]
+}

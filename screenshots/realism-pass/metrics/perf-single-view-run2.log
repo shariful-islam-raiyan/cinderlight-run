@@ -1,0 +1,5 @@
+low {"fps":5.22,"calls":199,"triangles":179275,"geometries":188,"textures":50,"texMB":35.2,"cityTris":249572,"vehicles":12,"actors":20}
+medium {"fps":1.24,"calls":446,"triangles":383275,"geometries":310,"textures":77,"texMB":35.2,"cityTris":249572,"vehicles":15,"actors":39}
+high {"fps":1.14,"calls":430,"triangles":324729,"geometries":310,"textures":75,"texMB":35.2,"cityTris":249572,"vehicles":17,"actors":40}
+ultra {"fps":0.96,"calls":907,"triangles":760816,"geometries":313,"textures":86,"texMB":35.2,"cityTris":249572,"vehicles":19,"actors":39}
+[{"f":"index-CIjLGHvc.js","kb":1090}]

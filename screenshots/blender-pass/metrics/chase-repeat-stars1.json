@@ -1,0 +1,135 @@
+{
+ "summary": {
+  "runs": 2,
+  "secs": 40,
+  "stars": 1,
+  "meanOfMeans": 22.64,
+  "minMean": 21.8,
+  "maxMean": 23.49,
+  "spreadPct": 7.5,
+  "maxSpeedAny": 29.6,
+  "spikes": 0,
+  "hardBrakes": 0,
+  "stuck": 0,
+  "teleports": 0,
+  "roadblocksMax": 0,
+  "minCloseFrames": 0,
+  "nearestMean": 177.1,
+  "nearestSpreadPct": 8.9,
+  "nearestMedian": 190,
+  "nearestMedianSpreadPct": 19.9,
+  "maxSlowAny": 0.5,
+  "sdMean": 6.19
+ },
+ "runs": [
+  {
+   "nearest": {
+    "mean": 169.23,
+    "sd": 26.85,
+    "p5": 130,
+    "p50": 171.1,
+    "p95": 207.8,
+    "max": 208.8
+   },
+   "speed": {
+    "mean": 21.8,
+    "sd": 6.93,
+    "p5": 9.4,
+    "p50": 22.6,
+    "p95": 29.6,
+    "max": 29.6
+   },
+   "gap": {
+    "mean": 175,
+    "sd": 28.21,
+    "p5": 133.4,
+    "p50": 170.9,
+    "p95": 217.4,
+    "max": 220.4
+   },
+   "playerSpeed": {
+    "mean": 19.35,
+    "sd": 4.49,
+    "p5": 10,
+    "p50": 21.1,
+    "p95": 21.3,
+    "max": 21.3
+   },
+   "samples": 666,
+   "spikes": 0,
+   "spikeLog": [],
+   "stuck": 0,
+   "teleports": 0,
+   "roadblocks": 0,
+   "maxSpeed": 29.6,
+   "minGap": 128.7,
+   "closeFrames": 0,
+   "contactFrames": 0,
+   "impacts": 1,
+   "hardBrakes": 0,
+   "cruisers": 2,
+   "cap": 30,
+   "stars": 0,
+   "causes": {
+    "other": 14
+   },
+   "maxSlow": 0.5,
+   "episodes": []
+  },
+  {
+   "nearest": {
+    "mean": 184.94,
+    "sd": 35.43,
+    "p5": 128.1,
+    "p50": 208.9,
+    "p95": 220.2,
+    "max": 221.3
+   },
+   "speed": {
+    "mean": 23.49,
+    "sd": 5.44,
+    "p5": 17.6,
+    "p50": 23.1,
+    "p95": 29.6,
+    "max": 29.6
+   },
+   "gap": {
+    "mean": 223.22,
+    "sd": 61.49,
+    "p5": 131.6,
+    "p50": 215.8,
+    "p95": 329.6,
+    "max": 331.8
+   },
+   "playerSpeed": {
+    "mean": 20.49,
+    "sd": 2.04,
+    "p5": 14.6,
+    "p50": 21.1,
+    "p95": 21.3,
+    "max": 21.3
+   },
+   "samples": 666,
+   "spikes": 0,
+   "spikeLog": [],
+   "stuck": 0,
+   "teleports": 0,
+   "roadblocks": 0,
+   "maxSpeed": 29.6,
+   "minGap": 126.8,
+   "closeFrames": 0,
+   "contactFrames": 0,
+   "impacts": 0,
+   "hardBrakes": 0,
+   "cruisers": 2,
+   "cap": 30,
+   "stars": 0,
+   "maxSlow": 0,
+   "episodes": []
+  }
+ ],
+ "gate": "FAIL",
+ "fails": [
+  "a run where no cruiser got within 25 m (0 frames)"
+ ]
+}

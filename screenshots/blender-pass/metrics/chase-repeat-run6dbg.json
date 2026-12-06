@@ -1,0 +1,346 @@
+{
+ "summary": {
+  "runs": 1,
+  "secs": 58,
+  "stars": 4,
+  "meanOfMeans": 23.56,
+  "minMean": 23.56,
+  "maxMean": 23.56,
+  "spreadPct": 0,
+  "maxSpeedAny": 37.4,
+  "spikes": 0,
+  "hardBrakes": 2,
+  "stuck": 0,
+  "teleports": 1,
+  "roadblocksMax": 4,
+  "minCloseFrames": 4664,
+  "nearestMean": 8.4,
+  "nearestSpreadPct": 0,
+  "nearestMedian": 7,
+  "nearestMedianSpreadPct": 0,
+  "maxSlowAny": 19.6,
+  "sdMean": 12.22
+ },
+ "runs": [
+  {
+   "nearest": {
+    "mean": 8.39,
+    "sd": 6.36,
+    "p5": 4.4,
+    "p50": 7,
+    "p95": 25.4,
+    "max": 42.5
+   },
+   "speed": {
+    "mean": 23.56,
+    "sd": 12.22,
+    "p5": 2.3,
+    "p50": 28.2,
+    "p95": 36.6,
+    "max": 37.4
+   },
+   "gap": {
+    "mean": 117.28,
+    "sd": 66.52,
+    "p5": 35.4,
+    "p50": 101,
+    "p95": 249.2,
+    "max": 298.2
+   },
+   "playerSpeed": {
+    "mean": 20.14,
+    "sd": 2.82,
+    "p5": 11.8,
+    "p50": 21.1,
+    "p95": 21.3,
+    "max": 21.3
+   },
+   "samples": 4108,
+   "spikes": 0,
+   "spikeLog": [
+    {
+     "kind": "brake",
+     "t": 9.9,
+     "from": 35.9,
+     "to": 19.3,
+     "d": 151,
+     "id": 20
+    },
+    {
+     "kind": "brake",
+     "t": 15.6,
+     "from": 32.3,
+     "to": 10.1,
+     "d": 45,
+     "id": 16
+    }
+   ],
+   "stuck": 0,
+   "teleports": 1,
+   "roadblocks": 4,
+   "maxSpeed": 37.4,
+   "minGap": 2.3,
+   "closeFrames": 4664,
+   "contactFrames": 946,
+   "impacts": 5,
+   "repins": 0,
+   "hardBrakes": 2,
+   "cruisers": 7,
+   "cap": 39,
+   "stars": 4,
+   "causes": {
+    "just_spawned": 29,
+    "no_path": 3,
+    "other": 14,
+    "reversing": 8,
+    "blocked_by_civ:van": 575
+   },
+   "diag": [
+    {
+     "t": 36,
+     "me": {
+      "id": 27,
+      "x": 66,
+      "z": 152.1,
+      "h": -7.77,
+      "v": 2.5
+     },
+     "bl": {
+      "x": 63.3,
+      "z": 152.5,
+      "h": 0.23,
+      "v": 2.64,
+      "tag": "{\"drive\":{\"path\":[],\"idx\":0,\"reverseT\":0,\"stuckT\":0,\"rerouteT\":0,\"lastSeenX\":0,\"lastSeenZ\":0},\"tix\":10,\"tiz\":10,\"dx\":1,\"dz\":0,\"cap\":16.719622422475368,\"civ\":true,\"stuck\":0,\"stopY\":false}",
+      "thr": 1,
+      "brk": 0,
+      "hand": false,
+      "ai": null,
+      "lights": "tools"
+     },
+     "ph": null
+    },
+    {
+     "t": 38,
+     "me": {
+      "id": 27,
+      "x": 61.4,
+      "z": 153,
+      "h": -7.74,
+      "v": 2.4
+     },
+     "bl": {
+      "x": 58.7,
+      "z": 153.5,
+      "h": 0.25,
+      "v": 2.54,
+      "tag": "{\"drive\":{\"path\":[],\"idx\":0,\"reverseT\":0,\"stuckT\":0,\"rerouteT\":0,\"lastSeenX\":0,\"lastSeenZ\":0},\"tix\":10,\"tiz\":10,\"dx\":1,\"dz\":0,\"cap\":16.719622422475368,\"civ\":true,\"stuck\":0,\"stopY\":false}",
+      "thr": -1,
+      "brk": 0,
+      "hand": false,
+      "ai": null,
+      "lights": "tools"
+     },
+     "ph": null
+    },
+    {
+     "t": 40,
+     "me": {
+      "id": 27,
+      "x": 56.7,
+      "z": 153.9,
+      "h": -7.74,
+      "v": 2.3
+     },
+     "bl": {
+      "x": 54,
+      "z": 154.4,
+      "h": 0.25,
+      "v": 2.46,
+      "tag": "{\"drive\":{\"path\":[],\"idx\":0,\"reverseT\":0,\"stuckT\":0,\"rerouteT\":0,\"lastSeenX\":0,\"lastSeenZ\":0},\"tix\":10,\"tiz\":10,\"dx\":1,\"dz\":0,\"cap\":16.719622422475368,\"civ\":true,\"stuck\":0,\"stopY\":false}",
+      "thr": -1,
+      "brk": 0,
+      "hand": false,
+      "ai": null,
+      "lights": "tools"
+     },
+     "ph": null
+    },
+    {
+     "t": 42,
+     "me": {
+      "id": 27,
+      "x": 51.9,
+      "z": 154.6,
+      "h": -7.75,
+      "v": 2.3
+     },
+     "bl": {
+      "x": 49.3,
+      "z": 155.1,
+      "h": 0.25,
+      "v": 2.44,
+      "tag": "{\"drive\":{\"path\":[],\"idx\":0,\"reverseT\":0,\"stuckT\":0,\"rerouteT\":0,\"lastSeenX\":0,\"lastSeenZ\":0},\"tix\":10,\"tiz\":10,\"dx\":1,\"dz\":0,\"cap\":16.719622422475368,\"civ\":true,\"stuck\":0,\"stopY\":false}",
+      "thr": -1,
+      "brk": 0,
+      "hand": false,
+      "ai": null,
+      "lights": "tools"
+     },
+     "ph": null
+    },
+    {
+     "t": 44,
+     "me": {
+      "id": 27,
+      "x": 47.2,
+      "z": 155.4,
+      "h": -7.75,
+      "v": 2.3
+     },
+     "bl": {
+      "x": 44.6,
+      "z": 155.8,
+      "h": 0.24,
+      "v": 2.46,
+      "tag": "{\"drive\":{\"path\":[],\"idx\":0,\"reverseT\":0,\"stuckT\":0,\"rerouteT\":0,\"lastSeenX\":0,\"lastSeenZ\":0},\"tix\":10,\"tiz\":10,\"dx\":1,\"dz\":0,\"cap\":16.719622422475368,\"civ\":true,\"stuck\":0,\"stopY\":false}",
+      "thr": 1,
+      "brk": 0,
+      "hand": false,
+      "ai": null,
+      "lights": "tools"
+     },
+     "ph": null
+    },
+    {
+     "t": 46,
+     "me": {
+      "id": 27,
+      "x": 42.5,
+      "z": 156.1,
+      "h": -7.76,
+      "v": 2.3
+     },
+     "bl": {
+      "x": 39.8,
+      "z": 156.6,
+      "h": 0.24,
+      "v": 2.44,
+      "tag": "{\"drive\":{\"path\":[],\"idx\":0,\"reverseT\":0,\"stuckT\":0,\"rerouteT\":0,\"lastSeenX\":0,\"lastSeenZ\":0},\"tix\":10,\"tiz\":10,\"dx\":1,\"dz\":0,\"cap\":16.719622422475368,\"civ\":true,\"stuck\":0,\"stopY\":false}",
+      "thr": -1,
+      "brk": 0,
+      "hand": false,
+      "ai": null,
+      "lights": "tools"
+     },
+     "ph": null
+    },
+    {
+     "t": 48,
+     "me": {
+      "id": 27,
+      "x": 37.8,
+      "z": 156.8,
+      "h": -7.77,
+      "v": 2.3
+     },
+     "bl": {
+      "x": 35.1,
+      "z": 157.2,
+      "h": 0.23,
+      "v": 2.44,
+      "tag": "{\"drive\":{\"path\":[],\"idx\":0,\"reverseT\":0,\"stuckT\":0,\"rerouteT\":0,\"lastSeenX\":0,\"lastSeenZ\":0},\"tix\":10,\"tiz\":10,\"dx\":1,\"dz\":0,\"cap\":16.719622422475368,\"civ\":true,\"stuck\":0,\"stopY\":false}",
+      "thr": -1,
+      "brk": 0,
+      "hand": false,
+      "ai": null,
+      "lights": "tools"
+     },
+     "ph": null
+    },
+    {
+     "t": 50,
+     "me": {
+      "id": 27,
+      "x": 33,
+      "z": 157.4,
+      "h": -7.77,
+      "v": 2.5
+     },
+     "bl": {
+      "x": 30.3,
+      "z": 157.8,
+      "h": 0.22,
+      "v": 2.59,
+      "tag": "{\"drive\":{\"path\":[],\"idx\":0,\"reverseT\":0,\"stuckT\":0,\"rerouteT\":0,\"lastSeenX\":0,\"lastSeenZ\":0},\"tix\":10,\"tiz\":10,\"dx\":1,\"dz\":0,\"cap\":16.719622422475368,\"civ\":true,\"stuck\":0,\"stopY\":false}",
+      "thr": -1,
+      "brk": 0,
+      "hand": false,
+      "ai": null,
+      "lights": "tools"
+     },
+     "ph": null
+    },
+    {
+     "t": 52,
+     "me": {
+      "id": 27,
+      "x": 28.2,
+      "z": 157.7,
+      "h": -7.77,
+      "v": 2.3
+     },
+     "bl": {
+      "x": 25.5,
+      "z": 158.1,
+      "h": 0.23,
+      "v": 2.46,
+      "tag": "{\"drive\":{\"path\":[],\"idx\":0,\"reverseT\":0,\"stuckT\":0,\"rerouteT\":0,\"lastSeenX\":0,\"lastSeenZ\":0},\"tix\":10,\"tiz\":10,\"dx\":1,\"dz\":0,\"cap\":16.719622422475368,\"civ\":true,\"stuck\":0,\"stopY\":false}",
+      "thr": 1,
+      "brk": 0,
+      "hand": false,
+      "ai": null,
+      "lights": "tools"
+     },
+     "ph": null
+    },
+    {
+     "t": 54,
+     "me": {
+      "id": 27,
+      "x": 23.4,
+      "z": 158.2,
+      "h": -7.78,
+      "v": 2.3
+     },
+     "bl": {
+      "x": 20.7,
+      "z": 158.6,
+      "h": 0.22,
+      "v": 2.46,
+      "tag": "{\"drive\":{\"path\":[],\"idx\":0,\"reverseT\":0,\"stuckT\":0,\"rerouteT\":0,\"lastSeenX\":0,\"lastSeenZ\":0},\"tix\":10,\"tiz\":10,\"dx\":1,\"dz\":0,\"cap\":16.719622422475368,\"civ\":true,\"stuck\":0,\"stopY\":false}",
+      "thr": 1,
+      "brk": 0,
+      "hand": false,
+      "ai": null,
+      "lights": "tools"
+     },
+     "ph": null
+    }
+   ],
+   "maxSlow": 19.6,
+   "episodes": [
+    {
+     "id": 27,
+     "t0": 35.3,
+     "len": 19.6,
+     "x": 68,
+     "z": 151
+    }
+   ]
+  }
+ ],
+ "gate": "FAIL",
+ "fails": [
+  "a cruiser crawled < 4 m/s for 19.6 s while chasing"
+ ]
+}

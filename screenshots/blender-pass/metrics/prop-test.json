@@ -1,0 +1,190 @@
+{
+ "bullets": {
+  "lamp": {
+   "tried": 6,
+   "blocked": 6,
+   "controlHit": 0,
+   "fails": []
+  },
+  "signal": {
+   "tried": 6,
+   "blocked": 6,
+   "controlHit": 0,
+   "fails": []
+  },
+  "sign": {
+   "tried": 6,
+   "blocked": 6,
+   "controlHit": 0,
+   "fails": []
+  },
+  "tree": {
+   "tried": 6,
+   "blocked": 6,
+   "controlHit": 0,
+   "fails": []
+  },
+  "barrier": {
+   "tried": 6,
+   "blocked": 6,
+   "controlHit": 0,
+   "fails": []
+  },
+  "bench": {
+   "tried": 6,
+   "blocked": 6,
+   "controlHit": 0,
+   "fails": []
+  },
+  "bin": {
+   "tried": 6,
+   "blocked": 6,
+   "controlHit": 0,
+   "fails": [],
+   "otherFirst": 3
+  },
+  "hydrant": {
+   "tried": 6,
+   "blocked": 6,
+   "controlHit": 0,
+   "fails": [],
+   "otherFirst": 1
+  },
+  "bollard": {
+   "tried": 6,
+   "blocked": 6,
+   "controlHit": 0,
+   "fails": []
+  },
+  "billboard": {
+   "tried": 6,
+   "blocked": 6,
+   "controlHit": 0,
+   "fails": []
+  }
+ },
+ "walk": {
+  "lamp": {
+   "tried": 6,
+   "minClear": 0.45,
+   "inside": 0
+  },
+  "signal": {
+   "tried": 6,
+   "minClear": 0.45,
+   "inside": 0
+  },
+  "sign": {
+   "tried": 6,
+   "minClear": 0.45,
+   "inside": 0
+  },
+  "tree": {
+   "tried": 6,
+   "minClear": 0.45,
+   "inside": 0
+  },
+  "barrier": {
+   "tried": 6,
+   "minClear": 0.45,
+   "inside": 0
+  },
+  "bench": {
+   "tried": 6,
+   "minClear": 0.45,
+   "inside": 0
+  },
+  "bin": {
+   "tried": 6,
+   "minClear": 0.45,
+   "inside": 0
+  },
+  "hydrant": {
+   "tried": 6,
+   "minClear": 0.45,
+   "inside": 0
+  },
+  "bollard": {
+   "tried": 6,
+   "minClear": 0.45,
+   "inside": 0
+  }
+ },
+ "ped": {
+  "samples": 9598,
+  "inProp": 0,
+  "inBuilding": 0,
+  "propKinds": {},
+  "stuckPeds": 0,
+  "stuckEvents": [],
+  "pedsSeen": 47,
+  "maxPeds": 40
+ },
+ "veh": {
+  "lamp": {
+   "tried": 3,
+   "inside": 0,
+   "minClear": 2.15,
+   "speedAtImpact": [
+    19.4,
+    19.4,
+    19.4
+   ]
+  },
+  "signal": {
+   "tried": 3,
+   "inside": 0,
+   "minClear": 2.15,
+   "speedAtImpact": [
+    19.4,
+    19.4,
+    19.4
+   ]
+  },
+  "tree": {
+   "tried": 3,
+   "inside": 0,
+   "minClear": 2.15,
+   "speedAtImpact": [
+    19.2,
+    19.2,
+    19.2
+   ]
+  },
+  "barrier": {
+   "tried": 3,
+   "inside": 0,
+   "minClear": 1.8,
+   "speedAtImpact": [
+    18.8,
+    19.2,
+    18.4
+   ]
+  },
+  "bench": {
+   "tried": 3,
+   "inside": 0,
+   "minClear": 0.98,
+   "speedAtImpact": [
+    18.8,
+    26.9,
+    18.8
+   ]
+  }
+ },
+ "counts": {
+  "lamp": 578,
+  "signal": 578,
+  "sign": 138,
+  "tree": 347,
+  "barrier": 81,
+  "bench": 196,
+  "bin": 387,
+  "hydrant": 201,
+  "bollard": 596,
+  "billboard": 34
+ },
+ "soakSeconds": 120,
+ "gate": "PASS",
+ "fails": []
+}

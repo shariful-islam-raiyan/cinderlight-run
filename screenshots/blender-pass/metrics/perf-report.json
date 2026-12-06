@@ -1,0 +1,59 @@
+{
+  "note": "FPS measured with SwiftShader (CPU software GL) at 1280x720 in headless Chrome — NOT representative of a real GPU.",
+  "rows": [
+    {
+      "quality": "low",
+      "fps": 3.22,
+      "calls": 417,
+      "triangles": 948737,
+      "geometries": 212,
+      "textures": 61,
+      "texMB": 35.2,
+      "cityTris": 3861340,
+      "vehicles": 12,
+      "actors": 20
+    },
+    {
+      "quality": "medium",
+      "fps": 0.89,
+      "calls": 587,
+      "triangles": 1345144,
+      "geometries": 279,
+      "textures": 97,
+      "texMB": 35.2,
+      "cityTris": 3861340,
+      "vehicles": 19,
+      "actors": 38
+    },
+    {
+      "quality": "high",
+      "fps": 0.76,
+      "calls": 717,
+      "triangles": 1757750,
+      "geometries": 315,
+      "textures": 96,
+      "texMB": 35.2,
+      "cityTris": 3861340,
+      "vehicles": 18,
+      "actors": 35
+    },
+    {
+      "quality": "ultra",
+      "fps": 0.66,
+      "calls": 1581,
+      "triangles": 4059620,
+      "geometries": 278,
+      "textures": 105,
+      "texMB": 35.2,
+      "cityTris": 3861340,
+      "vehicles": 13,
+      "actors": 35
+    }
+  ],
+  "bundle": [
+    {
+      "f": "index-DcQAjQ-P.js",
+      "kb": 1078
+    }
+  ]
+}

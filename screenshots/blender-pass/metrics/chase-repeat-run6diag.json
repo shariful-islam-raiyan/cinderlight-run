@@ -1,0 +1,123 @@
+{
+ "summary": {
+  "runs": 1,
+  "secs": 70,
+  "stars": 4,
+  "meanOfMeans": 22.32,
+  "minMean": 22.32,
+  "maxMean": 22.32,
+  "spreadPct": 0,
+  "maxSpeedAny": 37.4,
+  "spikes": 0,
+  "hardBrakes": 3,
+  "stuck": 0,
+  "teleports": 1,
+  "roadblocksMax": 4,
+  "minCloseFrames": 5895,
+  "nearestMean": 8.1,
+  "nearestSpreadPct": 0,
+  "nearestMedian": 7.3,
+  "nearestMedianSpreadPct": 0,
+  "maxSlowAny": 19.6,
+  "sdMean": 12.56
+ },
+ "runs": [
+  {
+   "nearest": {
+    "mean": 8.14,
+    "sd": 5.77,
+    "p5": 4.4,
+    "p50": 7.3,
+    "p95": 24.2,
+    "max": 42.5
+   },
+   "speed": {
+    "mean": 22.32,
+    "sd": 12.56,
+    "p5": 2.3,
+    "p50": 26.8,
+    "p95": 36.6,
+    "max": 37.4
+   },
+   "gap": {
+    "mean": 127.81,
+    "sd": 81.56,
+    "p5": 35.7,
+    "p50": 103.4,
+    "p95": 305.3,
+    "max": 347.6
+   },
+   "playerSpeed": {
+    "mean": 20.25,
+    "sd": 2.6,
+    "p5": 12.3,
+    "p50": 21.1,
+    "p95": 21.3,
+    "max": 21.3
+   },
+   "samples": 4860,
+   "spikes": 0,
+   "spikeLog": [
+    {
+     "kind": "brake",
+     "t": 9.9,
+     "from": 35.9,
+     "to": 19.3,
+     "d": 151,
+     "id": 20
+    },
+    {
+     "kind": "brake",
+     "t": 15.6,
+     "from": 32.3,
+     "to": 10.1,
+     "d": 45,
+     "id": 16
+    },
+    {
+     "kind": "brake",
+     "t": 62.1,
+     "from": 18.1,
+     "to": 1.8,
+     "d": 300,
+     "id": 27
+    }
+   ],
+   "stuck": 0,
+   "teleports": 1,
+   "roadblocks": 4,
+   "maxSpeed": 37.4,
+   "minGap": 2.3,
+   "closeFrames": 5895,
+   "contactFrames": 1110,
+   "impacts": 10,
+   "repins": 0,
+   "hardBrakes": 3,
+   "cruisers": 7,
+   "cap": 39,
+   "stars": 4,
+   "causes": {
+    "just_spawned": 29,
+    "no_path": 3,
+    "other": 117,
+    "reversing": 53,
+    "blocked_by_civ:van": 575,
+    "blocked_by_police:police": 20
+   },
+   "maxSlow": 19.6,
+   "episodes": [
+    {
+     "id": 27,
+     "t0": 35.3,
+     "len": 19.6,
+     "x": 68,
+     "z": 151
+    }
+   ]
+  }
+ ],
+ "gate": "FAIL",
+ "fails": [
+  "a cruiser crawled < 4 m/s for 19.6 s while chasing"
+ ]
+}

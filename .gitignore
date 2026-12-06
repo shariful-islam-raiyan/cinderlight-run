@@ -1,0 +1,16 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+Thumbs.db
+.vite/
+perf-report.json
+timer-audit.json
+screenshots/before/
+screenshots/after/
+assets_inbox/*.glb
+assets_inbox/*.gltf
+trailer/node_modules/
+trailer/out/
+trailer/public/frames/
+*.zip

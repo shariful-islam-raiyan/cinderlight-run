@@ -1,0 +1,123 @@
+{
+ "summary": {
+  "runs": 1,
+  "secs": 70,
+  "stars": 4,
+  "meanOfMeans": 22.51,
+  "minMean": 22.51,
+  "maxMean": 22.51,
+  "spreadPct": 0,
+  "maxSpeedAny": 37.4,
+  "spikes": 0,
+  "hardBrakes": 5,
+  "stuck": 0,
+  "teleports": 0,
+  "roadblocksMax": 4,
+  "minCloseFrames": 3657,
+  "nearestMean": 13,
+  "nearestSpreadPct": 0,
+  "nearestMedian": 9.3,
+  "nearestMedianSpreadPct": 0,
+  "maxSlowAny": 1.3,
+  "sdMean": 11.07,
+  "normSpreadPct": 0,
+  "playerMeans": [
+   20.32
+  ]
+ },
+ "runs": [
+  {
+   "nearest": {
+    "mean": 13.04,
+    "sd": 10.71,
+    "p5": 5.4,
+    "p50": 9.3,
+    "p95": 37,
+    "max": 72
+   },
+   "speed": {
+    "mean": 22.51,
+    "sd": 11.07,
+    "p5": 1.5,
+    "p50": 24.8,
+    "p95": 35.8,
+    "max": 37.4
+   },
+   "gap": {
+    "mean": 178.26,
+    "sd": 146.68,
+    "p5": 37.1,
+    "p50": 132.8,
+    "p95": 511,
+    "max": 641
+   },
+   "playerSpeed": {
+    "mean": 20.32,
+    "sd": 2.49,
+    "p5": 14.2,
+    "p50": 21.1,
+    "p95": 21.3,
+    "max": 22.6
+   },
+   "samples": 5686,
+   "spikes": 0,
+   "spikeLog": [
+    {
+     "kind": "brake",
+     "t": 8.1,
+     "from": 35.8,
+     "to": 12.8,
+     "d": 154,
+     "id": 14
+    },
+    {
+     "kind": "brake",
+     "t": 8.2,
+     "from": 27.8,
+     "to": 9.6,
+     "d": 157,
+     "id": 19
+    },
+    {
+     "kind": "brake",
+     "t": 17.4,
+     "from": 22.7,
+     "to": 5.8,
+     "d": 97,
+     "id": 17
+    },
+    {
+     "kind": "brake",
+     "t": 33.3,
+     "from": 33.3,
+     "to": 6,
+     "d": 525,
+     "id": 18
+    }
+   ],
+   "stuck": 0,
+   "teleports": 0,
+   "roadblocks": 4,
+   "maxSpeed": 37.4,
+   "minGap": 2.5,
+   "closeFrames": 3657,
+   "contactFrames": 473,
+   "impacts": 11,
+   "repins": 0,
+   "hardBrakes": 5,
+   "cruisers": 10,
+   "cap": 39,
+   "stars": 4,
+   "causes": {
+    "just_spawned": 74,
+    "blocked_by_police:police": 14,
+    "other": 246,
+    "reversing": 96
+   },
+   "maxSlow": 1.3,
+   "episodes": []
+  }
+ ],
+ "gate": "PASS",
+ "fails": []
+}

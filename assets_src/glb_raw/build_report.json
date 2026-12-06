@@ -1,0 +1,364 @@
+{
+ "char_parts": {
+  "tris": 15158,
+  "raw_bytes": 1014356,
+  "parts": {
+   "head__Head": 2766,
+   "jaw__Jaw": 1210,
+   "head__Eye": 336,
+   "head__Iris": 240,
+   "brows__Brow": 200,
+   "head__Lip": 120,
+   "jaw__Lip": 120,
+   "lids__Lid": 168,
+   "head__Mouth": 12,
+   "head__Teeth": 44,
+   "neck__Neck": 76,
+   "head__HairShort": 496,
+   "head__HairLong": 432,
+   "head__HairBun": 504,
+   "anL__Shoe": 224,
+   "anL__Sole": 188,
+   "anL__Lace": 176,
+   "anR__Shoe": 224,
+   "anR__Sole": 188,
+   "anR__Lace": 176,
+   "handR__Hand": 160,
+   "iR0__Finger": 14,
+   "iR1__Finger": 50,
+   "iR2__Finger": 86,
+   "mR0__Finger": 14,
+   "mR1__Finger": 50,
+   "mR2__Finger": 86,
+   "rR0__Finger": 14,
+   "rR1__Finger": 50,
+   "rR2__Finger": 86,
+   "pR0__Finger": 14,
+   "pR1__Finger": 50,
+   "pR2__Finger": 86,
+   "tR0__Finger": 14,
+   "tR1__Finger": 86,
+   "handL__Hand": 160,
+   "iL0__Finger": 14,
+   "iL1__Finger": 50,
+   "iL2__Finger": 86,
+   "mL0__Finger": 14,
+   "mL1__Finger": 50,
+   "mL2__Finger": 86,
+   "rL0__Finger": 14,
+   "rL1__Finger": 50,
+   "rL2__Finger": 86,
+   "pL0__Finger": 14,
+   "pL1__Finger": 50,
+   "pL2__Finger": 86,
+   "tL0__Finger": 14,
+   "tL1__Finger": 86,
+   "shL__ArmSkin": 176,
+   "shL__SleeveShort": 76,
+   "shL__SleeveLong": 176,
+   "shL__SleeveCuff": 36,
+   "shL__SleeveHem": 56,
+   "thL__LegSkin": 196,
+   "thL__PantsLong": 260,
+   "thL__Shorts": 116,
+   "thL__PantsCuff": 68,
+   "thL__ShortsHem": 44,
+   "thL__LegSeam": 54,
+   "shL__ArmSeam": 14,
+   "shR__ArmSkin": 176,
+   "shR__SleeveShort": 76,
+   "shR__SleeveLong": 176,
+   "shR__SleeveCuff": 36,
+   "shR__SleeveHem": 56,
+   "thR__LegSkin": 196,
+   "thR__PantsLong": 260,
+   "thR__Shorts": 116,
+   "thR__PantsCuff": 68,
+   "thR__ShortsHem": 44,
+   "thR__LegSeam": 54,
+   "shR__ArmSeam": 14,
+   "chest__Torso": 276,
+   "chest__TorsoSkin": 276,
+   "hips__Belt": 52,
+   "hips__HipSeam": 144,
+   "chest__JacketTrim": 386,
+   "chest__HoodTrim": 416,
+   "chest__UniformTrim": 404,
+   "hips__UniformTrim": 212,
+   "chest__VestPlate": 192,
+   "chest__VestStripe": 16,
+   "chest__ArmorPlate": 420,
+   "hips__CoatSkirt": 124,
+   "hips__CoatTrim": 76
+  }
+ },
+ "awning": {
+  "tris": 324,
+  "raw_bytes": 30252
+ },
+ "lamp": {
+  "tris": 632,
+  "raw_bytes": 41888
+ },
+ "signal": {
+  "tris": 724,
+  "raw_bytes": 56548
+ },
+ "bench": {
+  "tris": 280,
+  "raw_bytes": 27168
+ },
+ "bin": {
+  "tris": 584,
+  "raw_bytes": 32996
+ },
+ "hydrant": {
+  "tris": 608,
+  "raw_bytes": 33192
+ },
+ "bollard": {
+  "tris": 236,
+  "raw_bytes": 14272
+ },
+ "cone": {
+  "tris": 192,
+  "raw_bytes": 13068
+ },
+ "jersey": {
+  "tris": 380,
+  "raw_bytes": 38296
+ },
+ "signpost": {
+  "tris": 196,
+  "raw_bytes": 19852
+ },
+ "shopfront": {
+  "tris": 380,
+  "raw_bytes": 39284
+ },
+ "balcony": {
+  "tris": 340,
+  "raw_bytes": 34508
+ },
+ "acunit": {
+  "tris": 540,
+  "raw_bytes": 39252
+ },
+ "hvac": {
+  "tris": 496,
+  "raw_bytes": 38680
+ },
+ "tank": {
+  "tris": 712,
+  "raw_bytes": 36828
+ },
+ "umbrella": {
+  "tris": 270,
+  "raw_bytes": 24580
+ },
+ "lounger": {
+  "tris": 184,
+  "raw_bytes": 18936
+ },
+ "awning_lod1": {
+  "tris": 288,
+  "raw_bytes": 26088
+ },
+ "lamp_lod1": {
+  "tris": 228,
+  "raw_bytes": 17476
+ },
+ "signal_lod1": {
+  "tris": 200,
+  "raw_bytes": 17228
+ },
+ "bench_lod1": {
+  "tris": 132,
+  "raw_bytes": 13788
+ },
+ "bin_lod1": {
+  "tris": 144,
+  "raw_bytes": 9248
+ },
+ "hydrant_lod1": {
+  "tris": 215,
+  "raw_bytes": 13624
+ },
+ "bollard_lod1": {
+  "tris": 89,
+  "raw_bytes": 6736
+ },
+ "jersey_lod1": {
+  "tris": 168,
+  "raw_bytes": 16564
+ },
+ "signpost_lod1": {
+  "tris": 47,
+  "raw_bytes": 7104
+ },
+ "shopfront_lod1": {
+  "tris": 72,
+  "raw_bytes": 8568
+ },
+ "balcony_lod1": {
+  "tris": 48,
+  "raw_bytes": 7380
+ },
+ "acunit_lod1": {
+  "tris": 56,
+  "raw_bytes": 4828
+ },
+ "hvac_lod1": {
+  "tris": 90,
+  "raw_bytes": 9040
+ },
+ "tank_lod1": {
+  "tris": 250,
+  "raw_bytes": 15820
+ },
+ "umbrella_lod1": {
+  "tris": 208,
+  "raw_bytes": 21056
+ },
+ "lounger_lod1": {
+  "tris": 36,
+  "raw_bytes": 5568
+ },
+ "sports": {
+  "raw_bytes": 987720,
+  "tris": {
+   "Body_L0": 11540,
+   "Door_0": 1932,
+   "Door_1": 1932,
+   "Steering": 936,
+   "Body_L1": 1846,
+   "Tire_L0": 1380,
+   "Rim_L0": 1240,
+   "Tire_L1": 712,
+   "Tire_L0.001": 1380,
+   "Rim_L0.001": 1240,
+   "Tire_L1.001": 712
+  },
+  "seconds": 0.9
+ },
+ "sedan": {
+  "raw_bytes": 1001680,
+  "tris": {
+   "Body_L0": 11584,
+   "Door_0": 1624,
+   "Door_1": 1624,
+   "Steering": 936,
+   "Body_L1": 1851,
+   "Tire_L0": 1380,
+   "Rim_L0": 1460,
+   "Tire_L1": 932,
+   "Tire_L0.001": 1380,
+   "Rim_L0.001": 1460,
+   "Tire_L1.001": 932
+  },
+  "seconds": 0.9
+ },
+ "police": {
+  "raw_bytes": 990212,
+  "tris": {
+   "Body_L0": 12008,
+   "Door_0": 1624,
+   "Door_1": 1624,
+   "Bar_A": 12,
+   "Bar_B": 12,
+   "Steering": 936,
+   "Body_L1": 1919,
+   "Tire_L0": 1380,
+   "Rim_L0": 1200,
+   "Tire_L1": 628,
+   "Tire_L0.001": 1380,
+   "Rim_L0.001": 1200,
+   "Tire_L1.001": 628
+  },
+  "seconds": 1.1
+ },
+ "coupe": {
+  "raw_bytes": 958728,
+  "tris": {
+   "Body_L0": 11192,
+   "Door_0": 1716,
+   "Door_1": 1716,
+   "Steering": 936,
+   "Body_L1": 1789,
+   "Tire_L0": 1380,
+   "Rim_L0": 1240,
+   "Tire_L1": 712,
+   "Tire_L0.001": 1380,
+   "Rim_L0.001": 1240,
+   "Tire_L1.001": 712
+  },
+  "seconds": 1.0
+ },
+ "van": {
+  "raw_bytes": 972900,
+  "tris": {
+   "Body_L0": 12344,
+   "Door_0": 1568,
+   "Door_1": 1568,
+   "Steering": 936,
+   "Body_L1": 1972,
+   "Tire_L0": 1380,
+   "Rim_L0": 1200,
+   "Tire_L1": 628,
+   "Tire_L0.001": 1380,
+   "Rim_L0.001": 1200,
+   "Tire_L1.001": 628
+  },
+  "seconds": 0.9
+ },
+ "truck": {
+  "raw_bytes": 1104372,
+  "tris": {
+   "Body_L0": 13972,
+   "Door_0": 1868,
+   "Door_1": 1868,
+   "Steering": 936,
+   "Body_L1": 2233,
+   "Tire_L0": 1380,
+   "Rim_L0": 1200,
+   "Tire_L1": 628,
+   "Tire_L0.001": 1380,
+   "Rim_L0.001": 1200,
+   "Tire_L1.001": 628
+  },
+  "seconds": 1.1
+ },
+ "armored": {
+  "raw_bytes": 1166292,
+  "tris": {
+   "Body_L0": 15324,
+   "Door_0": 1568,
+   "Door_1": 1568,
+   "Steering": 936,
+   "Body_L1": 2449,
+   "Tire_L0": 1380,
+   "Rim_L0": 1200,
+   "Tire_L1": 628,
+   "Tire_L0.001": 1380,
+   "Rim_L0.001": 1200,
+   "Tire_L1.001": 628
+  },
+  "seconds": 1.2
+ },
+ "tree": {
+  "tris": 1256,
+  "raw_bytes": 141260
+ },
+ "tree_lod1": {
+  "tris": 224,
+  "raw_bytes": 24048
+ },
+ "palm": {
+  "tris": 1580,
+  "raw_bytes": 162692
+ },
+ "palm_lod1": {
+  "tris": 332,
+  "raw_bytes": 37116
+ }
+}

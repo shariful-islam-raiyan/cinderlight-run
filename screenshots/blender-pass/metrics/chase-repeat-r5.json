@@ -1,0 +1,119 @@
+{
+ "summary": {
+  "runs": 1,
+  "secs": 60,
+  "stars": 4,
+  "meanOfMeans": 20.8,
+  "minMean": 20.8,
+  "maxMean": 20.8,
+  "spreadPct": 0,
+  "maxSpeedAny": 37.4,
+  "spikes": 0,
+  "hardBrakes": 7,
+  "stuck": 0,
+  "teleports": 0,
+  "roadblocksMax": 4,
+  "minCloseFrames": 4481,
+  "nearestMean": 18.2,
+  "nearestSpreadPct": 0,
+  "nearestMedian": 7.7,
+  "nearestMedianSpreadPct": 0,
+  "maxSlowAny": 2.2,
+  "sdMean": 12
+ },
+ "runs": [
+  {
+   "nearest": {
+    "mean": 18.18,
+    "sd": 24.4,
+    "p5": 4.4,
+    "p50": 7.7,
+    "p95": 87.4,
+    "max": 94.3
+   },
+   "speed": {
+    "mean": 20.8,
+    "sd": 12,
+    "p5": 0.9,
+    "p50": 21.9,
+    "p95": 36.6,
+    "max": 37.4
+   },
+   "gap": {
+    "mean": 121.77,
+    "sd": 55.4,
+    "p5": 37.7,
+    "p50": 114.4,
+    "p95": 207.6,
+    "max": 262
+   },
+   "playerSpeed": {
+    "mean": 19.97,
+    "sd": 3.4,
+    "p5": 10.3,
+    "p50": 21.1,
+    "p95": 21.3,
+    "max": 21.3
+   },
+   "samples": 4677,
+   "spikes": 0,
+   "spikeLog": [
+    {
+     "kind": "brake",
+     "t": 5.9,
+     "from": 19.1,
+     "to": 2.3,
+     "d": 161,
+     "id": 17
+    },
+    {
+     "kind": "brake",
+     "t": 6.9,
+     "from": 20.5,
+     "to": 4.3,
+     "d": 162,
+     "id": 15
+    },
+    {
+     "kind": "brake",
+     "t": 9.6,
+     "from": 21.1,
+     "to": 5,
+     "d": 182,
+     "id": 25
+    },
+    {
+     "kind": "brake",
+     "t": 10.1,
+     "from": 35,
+     "to": 18.1,
+     "d": 95,
+     "id": 20
+    }
+   ],
+   "stuck": 0,
+   "teleports": 0,
+   "roadblocks": 4,
+   "maxSpeed": 37.4,
+   "minGap": 2.4,
+   "closeFrames": 4481,
+   "contactFrames": 456,
+   "impacts": 4,
+   "hardBrakes": 7,
+   "cruisers": 7,
+   "cap": 39,
+   "stars": 4,
+   "causes": {
+    "no_path": 12,
+    "just_spawned": 44,
+    "blocked_by_police:police": 31,
+    "other": 317,
+    "reversing": 66
+   },
+   "maxSlow": 2.2,
+   "episodes": []
+  }
+ ],
+ "gate": "PASS",
+ "fails": []
+}

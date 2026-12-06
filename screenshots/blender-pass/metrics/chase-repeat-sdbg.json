@@ -1,0 +1,136 @@
+{
+ "summary": {
+  "runs": 1,
+  "secs": 20,
+  "stars": 4,
+  "meanOfMeans": 25.67,
+  "minMean": 25.67,
+  "maxMean": 25.67,
+  "spreadPct": 0,
+  "maxSpeedAny": 37,
+  "spikes": 1,
+  "hardBrakes": 1,
+  "stuck": 0,
+  "teleports": 0,
+  "roadblocksMax": 2,
+  "minCloseFrames": 530,
+  "nearestMean": 15.5,
+  "nearestSpreadPct": 0,
+  "nearestMedian": 15,
+  "nearestMedianSpreadPct": 0,
+  "maxSlowAny": 0.5,
+  "sdMean": 9.1,
+  "normSpreadPct": 0,
+  "playerMeans": [
+   20.59
+  ]
+ },
+ "runs": [
+  {
+   "nearest": {
+    "mean": 15.48,
+    "sd": 6.11,
+    "p5": 4.9,
+    "p50": 15,
+    "p95": 25.9,
+    "max": 32.1
+   },
+   "speed": {
+    "mean": 25.67,
+    "sd": 9.1,
+    "p5": 8.5,
+    "p50": 27.3,
+    "p95": 36.2,
+    "max": 37
+   },
+   "gap": {
+    "mean": 88.37,
+    "sd": 42.82,
+    "p5": 34.7,
+    "p50": 75.6,
+    "p95": 162.8,
+    "max": 180.5
+   },
+   "playerSpeed": {
+    "mean": 20.59,
+    "sd": 1.45,
+    "p5": 16.9,
+    "p50": 21.1,
+    "p95": 21.3,
+    "max": 21.3
+   },
+   "samples": 1877,
+   "spikes": 1,
+   "spikeLog": [
+    {
+     "kind": "brake",
+     "t": 15.9,
+     "from": 36.4,
+     "to": 13.6,
+     "d": 56,
+     "id": 18
+    },
+    {
+     "kind": "surge",
+     "t": 17.7,
+     "from": 14.9,
+     "to": 27,
+     "d": 71,
+     "id": 24,
+     "li": 0,
+     "thr": 0.66,
+     "tgt": 28.2,
+     "fs": 27,
+     "nb": [
+      {
+       "k": "police",
+       "tm": "police",
+       "s": 27.4,
+       "li": 0,
+       "dd": 11.5
+      },
+      {
+       "k": "police",
+       "tm": "police",
+       "s": 23.8,
+       "li": 0,
+       "dd": 5
+      },
+      {
+       "k": "police",
+       "tm": "police",
+       "s": 8.1,
+       "li": 0,
+       "dd": 5
+      }
+     ]
+    }
+   ],
+   "stuck": 0,
+   "teleports": 0,
+   "roadblocks": 2,
+   "maxSpeed": 37,
+   "minGap": 2.3,
+   "closeFrames": 530,
+   "contactFrames": 29,
+   "impacts": 6,
+   "repins": 0,
+   "hardBrakes": 1,
+   "cruisers": 6,
+   "cap": 39,
+   "stars": 4,
+   "causes": {
+    "just_spawned": 14,
+    "no_path": 4,
+    "other": 17,
+    "blocked_by_police:police": 4
+   },
+   "maxSlow": 0.5,
+   "episodes": []
+  }
+ ],
+ "gate": "FAIL",
+ "fails": [
+  "1 speed surges (> +9 m/s in 0.5 s from > 12 m/s)"
+ ]
+}

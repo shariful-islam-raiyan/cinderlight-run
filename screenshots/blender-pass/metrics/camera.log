@@ -1,0 +1,54 @@
+spots {"outer1":{"x":-440.11312990712,"z":-200.52885988225228,"note":"outer corner 1.4 m diagonal"},"outer2":{"x":-441.2561419075355,"z":119.27191530877724,"note":"outer corner 1.4 m diagonal"},"outer3":{"x":-333.1491317793168,"z":-92.40288044612855,"note":"outer corner 1.4 m diagonal"},"inner":{"x":435,"z":-355,"note":"inner corner (1.0/1.0 m)"},"pole":{"x":-468.57,"z":-468.57,"note":"lamp 1 m away"},"signal":{"x":-468.58,"z":-409.08,"note":"signal 1 m away"},"sign":{"x":-406.78,"z":-430.2761341138929,"note":"sign 1 m away"},"tree":{"x":-421.18933754488825,"z":380.40680568404497,"note":"tree 1 m away"},"barrier":{"x":-441.08680693451316,"z":-390.58000000000004,"note":"barrier 1 m away"},"bench":{"x":-421.92767839543524,"z":-310.6,"note":"bench 1 m away"},"wallTight":{"x":-415.9301198820583,"z":-262.5,"note":"wall face 0.85 m"},"alley":{"x":-440.55401736565864,"z":54.5,"note":"alley 6.6 m"}}
+outer_corner_1         slow: jump 0.134 radial 0.097 viewYaw 0.018 snaps 0 bld 0 prop 0 road 0 veh 0 minD 1.436 | fast: jump 0.361 radial 0.267 viewYaw 0.05 snaps 0 bld 0 prop 0 road 0 veh 0 minD 1.475 
+outer_corner_2         slow: jump 0.134 radial 0.097 viewYaw 0.018 snaps 0 bld 0 prop 0 road 0 veh 0 minD 1.436 | fast: jump 0.337 radial 0.255 viewYaw 0.05 snaps 0 bld 0 prop 0 road 0 veh 0 minD 1.475 
+outer_corner_3         slow: jump 0.2 radial 0.196 viewYaw 0.018 snaps 0 bld 0 prop 0 road 0 veh 0 minD 1.436 | fast: jump 0.459 radial 0.424 viewYaw 0.05 snaps 0 bld 0 prop 0 road 0 veh 0 minD 1.475 
+outer_corner_aim       slow: jump 0.138 radial 0.088 viewYaw 0.018 snaps 0 bld 0 prop 0 road 0 veh 0 minD 1.333 | fast: jump 0.437 radial 0.259 viewYaw 0.05 snaps 0 bld 0 prop 0 road 0 veh 0 minD 1.394 
+outer_corner_aim_2     slow: jump 0.138 radial 0.088 viewYaw 0.018 snaps 0 bld 0 prop 0 road 0 veh 0 minD 1.333 | fast: jump 0.437 radial 0.259 viewYaw 0.05 snaps 0 bld 0 prop 0 road 0 veh 0 minD 1.394 
+inner_corner           slow: jump 0.124 radial 0.09 viewYaw 0.018 snaps 0 bld 0 prop 0 road 0 veh 0 minD 1.211 | fast: jump 0.291 radial 0.24 viewYaw 0.05 snaps 0 bld 0 prop 0 road 0 veh 0 minD 1.207 
+inner_corner_aim       slow: jump 0.089 radial 0.062 viewYaw 0.018 snaps 0 bld 0 prop 0 road 0 veh 0 minD 1.09 | fast: jump 0.253 radial 0.172 viewYaw 0.05 snaps 0 bld 0 prop 0 road 0 veh 0 minD 1.097 
+alley                  slow: jump 0.117 radial 0.075 viewYaw 0.018 snaps 0 bld 0 prop 0 road 0 veh 0 minD 2.853 | fast: jump 0.332 radial 0.213 viewYaw 0.05 snaps 0 bld 0 prop 0 road 0 veh 0 minD 2.858 
+alley_aim              slow: jump 0.048 radial 0.005 viewYaw 0.018 snaps 0 bld 0 prop 0 road 0 veh 0 minD 2.6 | fast: jump 0.13 radial 0.005 viewYaw 0.05 snaps 0 bld 0 prop 0 road 0 veh 0 minD 2.6 
+wall_tight             slow: jump 0.146 radial 0.112 viewYaw 0.018 snaps 0 bld 0 prop 0 road 0 veh 0 minD 1.151 | fast: jump 0.333 radial 0.257 viewYaw 0.05 snaps 0 bld 0 prop 0 road 0 veh 0 minD 1.148 
+wall_tight_aim         slow: jump 0.086 radial 0.067 viewYaw 0.018 snaps 0 bld 0 prop 0 road 0 veh 0 minD 1.02 | fast: jump 0.244 radial 0.179 viewYaw 0.05 snaps 0 bld 0 prop 0 road 0 veh 0 minD 1.026 
+lamp_pole              slow: jump 0.087 radial 0.02 viewYaw 0.018 snaps 0 bld 0 prop 0 road 0 veh 0 minD 4.73 | fast: jump 0.248 radial 0 viewYaw 0.05 snaps 0 bld 0 prop 0 road 0 veh 0 minD 5.212 
+lamp_pole_aim          slow: jump 0.048 radial 0.005 viewYaw 0.018 snaps 0 bld 0 prop 0 road 0 veh 0 minD 2.6 | fast: jump 0.13 radial 0.005 viewYaw 0.05 snaps 0 bld 0 prop 0 road 0 veh 0 minD 2.6 
+traffic_light_pole     slow: jump 0.12 radial 0.078 viewYaw 0.018 snaps 0 bld 0 prop 0 road 0 veh 0 minD 3.168 | fast: jump 0.333 radial 0.22 viewYaw 0.05 snaps 0 bld 0 prop 0 road 0 veh 0 minD 3.169 
+sign_post              slow: jump 0.087 radial 0.001 viewYaw 0.018 snaps 0 bld 0 prop 0 road 0 veh 0 minD 5.183 | fast: jump 0.248 radial 0 viewYaw 0.05 snaps 0 bld 0 prop 0 road 0 veh 0 minD 5.212 
+sign_post_aim          slow: jump 0.048 radial 0.005 viewYaw 0.018 snaps 0 bld 0 prop 0 road 0 veh 0 minD 2.6 | fast: jump 0.13 radial 0.005 viewYaw 0.05 snaps 0 bld 0 prop 0 road 0 veh 0 minD 2.6 
+tree                   slow: jump 0.146 radial 0.112 viewYaw 0.018 snaps 0 bld 0 prop 0 road 0 veh 0 minD 3.549 | fast: jump 0.456 radial 0.379 viewYaw 0.05 snaps 0 bld 0 prop 0 road 0 veh 0 minD 3.534 
+barrier                slow: jump 0.116 radial 0.073 viewYaw 0.018 snaps 0 bld 0 prop 0 road 0 veh 0 minD 4.149 | fast: jump 0.33 radial 0.207 viewYaw 0.05 snaps 0 bld 0 prop 0 road 0 veh 0 minD 4.158 
+bench                  slow: jump 0.116 radial 0.073 viewYaw 0.018 snaps 0 bld 0 prop 0 road 0 veh 0 minD 3.659 | fast: jump 0.331 radial 0.208 viewYaw 0.05 snaps 0 bld 0 prop 0 road 0 veh 0 minD 3.656 
+beside_truck           slow: jump 0.11 radial 0.042 viewYaw 0.018 snaps 0 bld 0 prop 0 road 0 veh 0 minD 3.247 | fast: jump 0.266 radial 0.042 viewYaw 0.05 snaps 0 bld 0 prop 0 road 0 veh 0 minD 3.832 
+beside_truck_aim       slow: jump 0.102 radial 0.035 viewYaw 0.018 snaps 0 bld 0 prop 0 road 0 veh 0 minD 2.506 | fast: jump 0.164 radial 0.035 viewYaw 0.05 snaps 0 bld 0 prop 0 road 0 veh 0 minD 2.506 
+car_entry_wall         slow: jump 0.122 radial 0.086 viewYaw 0.018 snaps 0 bld 0 prop 0 road 0 veh 0 minD 1.686 | fast: jump 0.336 radial 0.239 viewYaw 0.05 snaps 0 bld 0 prop 0 road 0 veh 0 minD 1.686 
+walk_look_wall         slow:  | fast:  | walk: jump 0.145 radial 0.05 viewYaw 0.022 snaps 0 bld 0 prop 0 road 0 veh 0 minD 1.735
+walk_look_corner       slow:  | fast:  | walk: jump 0.171 radial 0.085 viewYaw 0.022 snaps 0 bld 0 prop 0 road 0 veh 0 minD 1.729
+walk_look_pole         slow:  | fast:  | walk: jump 0.231 radial 0.136 viewYaw 0.022 snaps 0 bld 0 prop 0 road 0 veh 0 minD 2.445
+GATES {
+ "outer_corner_1": "PASS",
+ "outer_corner_2": "PASS",
+ "outer_corner_3": "PASS",
+ "outer_corner_aim": "PASS",
+ "outer_corner_aim_2": "PASS",
+ "inner_corner": "PASS",
+ "inner_corner_aim": "PASS",
+ "alley": "PASS",
+ "alley_aim": "PASS",
+ "wall_tight": "PASS",
+ "wall_tight_aim": "PASS",
+ "lamp_pole": "PASS",
+ "lamp_pole_aim": "PASS",
+ "traffic_light_pole": "PASS",
+ "sign_post": "PASS",
+ "sign_post_aim": "PASS",
+ "tree": "PASS",
+ "barrier": "PASS",
+ "bench": "PASS",
+ "beside_truck": "PASS",
+ "beside_truck_aim": "PASS",
+ "car_entry_wall": "PASS",
+ "walk_look_wall": "PASS",
+ "walk_look_corner": "PASS",
+ "walk_look_pole": "PASS"
+}
+CAMERA GATE PASS

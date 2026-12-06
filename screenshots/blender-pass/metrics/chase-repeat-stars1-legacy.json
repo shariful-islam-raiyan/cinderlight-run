@@ -1,0 +1,166 @@
+{
+ "summary": {
+  "runs": 2,
+  "secs": 40,
+  "stars": 1,
+  "meanOfMeans": 22,
+  "minMean": 20.86,
+  "maxMean": 23.14,
+  "spreadPct": 10.4,
+  "maxSpeedAny": 34,
+  "spikes": 0,
+  "hardBrakes": 3,
+  "stuck": 0,
+  "teleports": 0,
+  "roadblocksMax": 0,
+  "minCloseFrames": 0,
+  "nearestMean": 195.8,
+  "nearestSpreadPct": 3.4,
+  "nearestMedian": 209.4,
+  "nearestMedianSpreadPct": 7.5,
+  "maxSlowAny": 0.4,
+  "sdMean": 9.41
+ },
+ "runs": [
+  {
+   "nearest": {
+    "mean": 199.09,
+    "sd": 44.96,
+    "p5": 111.9,
+    "p50": 217.3,
+    "p95": 241.4,
+    "max": 242.2
+   },
+   "speed": {
+    "mean": 20.86,
+    "sd": 9.88,
+    "p5": 2.6,
+    "p50": 20.7,
+    "p95": 33.6,
+    "max": 34
+   },
+   "gap": {
+    "mean": 187.84,
+    "sd": 53.32,
+    "p5": 100.4,
+    "p50": 212.5,
+    "p95": 249.3,
+    "max": 250.5
+   },
+   "playerSpeed": {
+    "mean": 18.98,
+    "sd": 5.12,
+    "p5": 4.4,
+    "p50": 21.1,
+    "p95": 21.3,
+    "max": 21.3
+   },
+   "samples": 666,
+   "spikes": 0,
+   "spikeLog": [
+    {
+     "kind": "brake",
+     "t": 10.8,
+     "from": 31.6,
+     "to": 15,
+     "d": 204,
+     "id": 15
+    },
+    {
+     "kind": "brake",
+     "t": 11.7,
+     "from": 31.6,
+     "to": 6.3,
+     "d": 212,
+     "id": 17
+    }
+   ],
+   "stuck": 0,
+   "teleports": 0,
+   "roadblocks": 0,
+   "maxSpeed": 34,
+   "minGap": 96.1,
+   "closeFrames": 0,
+   "contactFrames": 0,
+   "impacts": 0,
+   "hardBrakes": 2,
+   "cruisers": 2,
+   "cap": 30,
+   "stars": 0,
+   "causes": {
+    "other": 24,
+    "blocked_by_police:police": 14
+   },
+   "maxSlow": 0.4,
+   "episodes": []
+  },
+  {
+   "nearest": {
+    "mean": 192.47,
+    "sd": 33.9,
+    "p5": 117.9,
+    "p50": 201.5,
+    "p95": 228,
+    "max": 229.3
+   },
+   "speed": {
+    "mean": 23.14,
+    "sd": 8.93,
+    "p5": 6,
+    "p50": 21.9,
+    "p95": 33.8,
+    "max": 34
+   },
+   "gap": {
+    "mean": 212.22,
+    "sd": 53.44,
+    "p5": 104,
+    "p50": 217.6,
+    "p95": 288.6,
+    "max": 291.9
+   },
+   "playerSpeed": {
+    "mean": 20.24,
+    "sd": 2.51,
+    "p5": 13.2,
+    "p50": 21.1,
+    "p95": 21.3,
+    "max": 21.3
+   },
+   "samples": 666,
+   "spikes": 0,
+   "spikeLog": [
+    {
+     "kind": "brake",
+     "t": 11,
+     "from": 31.7,
+     "to": 15.1,
+     "d": 206,
+     "id": 16
+    }
+   ],
+   "stuck": 0,
+   "teleports": 0,
+   "roadblocks": 0,
+   "maxSpeed": 34,
+   "minGap": 98.8,
+   "closeFrames": 0,
+   "contactFrames": 0,
+   "impacts": 0,
+   "hardBrakes": 1,
+   "cruisers": 2,
+   "cap": 30,
+   "stars": 0,
+   "causes": {
+    "other": 17
+   },
+   "maxSlow": 0.4,
+   "episodes": []
+  }
+ ],
+ "gate": "FAIL",
+ "fails": [
+  "max speed 34 > cap 30+1",
+  "a run where no cruiser got within 25 m (0 frames)"
+ ]
+}

@@ -1,0 +1,875 @@
+{
+ "when": "2026-12-05T17:48:38.810Z",
+ "spots": {
+  "outer1": {
+   "x": -440.11312990712,
+   "z": -200.52885988225228,
+   "note": "outer corner 1.4 m diagonal"
+  },
+  "outer2": {
+   "x": -441.2561419075355,
+   "z": 119.27191530877724,
+   "note": "outer corner 1.4 m diagonal"
+  },
+  "outer3": {
+   "x": -333.1491317793168,
+   "z": -92.40288044612855,
+   "note": "outer corner 1.4 m diagonal"
+  },
+  "inner": {
+   "x": 435,
+   "z": -355,
+   "note": "inner corner (1.0/1.0 m)"
+  },
+  "pole": {
+   "x": -468.57,
+   "z": -468.57,
+   "note": "lamp 1 m away"
+  },
+  "signal": {
+   "x": -468.58,
+   "z": -409.08,
+   "note": "signal 1 m away"
+  },
+  "sign": {
+   "x": -406.78,
+   "z": -430.2761341138929,
+   "note": "sign 1 m away"
+  },
+  "tree": {
+   "x": -421.18933754488825,
+   "z": 380.40680568404497,
+   "note": "tree 1 m away"
+  },
+  "barrier": {
+   "x": -441.08680693451316,
+   "z": -390.58000000000004,
+   "note": "barrier 1 m away"
+  },
+  "bench": {
+   "x": -421.92767839543524,
+   "z": -310.6,
+   "note": "bench 1 m away"
+  },
+  "wallTight": {
+   "x": -415.9301198820583,
+   "z": -262.5,
+   "note": "wall face 0.85 m"
+  },
+  "alley": {
+   "x": -440.55401736565864,
+   "z": 54.5,
+   "note": "alley 6.6 m"
+  }
+ },
+ "routes": {
+  "outer_corner_1": {
+   "note": "outer corner 1.4 m diagonal",
+   "slow": {
+    "frames": 359,
+    "maxJump": 0.134,
+    "maxRadial": 0.097,
+    "maxViewYawStep": 0.018,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 0,
+    "minHeadDist": 1.436,
+    "propKinds": {}
+   },
+   "fast": {
+    "frames": 126,
+    "maxJump": 0.361,
+    "maxRadial": 0.267,
+    "maxViewYawStep": 0.05,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 0,
+    "minHeadDist": 1.475,
+    "propKinds": {}
+   }
+  },
+  "outer_corner_2": {
+   "note": "outer corner 1.4 m diagonal",
+   "slow": {
+    "frames": 359,
+    "maxJump": 0.134,
+    "maxRadial": 0.097,
+    "maxViewYawStep": 0.018,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 0,
+    "minHeadDist": 1.436,
+    "propKinds": {}
+   },
+   "fast": {
+    "frames": 126,
+    "maxJump": 0.337,
+    "maxRadial": 0.255,
+    "maxViewYawStep": 0.05,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 0,
+    "minHeadDist": 1.475,
+    "propKinds": {}
+   }
+  },
+  "outer_corner_3": {
+   "note": "outer corner 1.4 m diagonal",
+   "slow": {
+    "frames": 359,
+    "maxJump": 0.2,
+    "maxRadial": 0.196,
+    "maxViewYawStep": 0.018,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 0,
+    "minHeadDist": 1.436,
+    "propKinds": {}
+   },
+   "fast": {
+    "frames": 126,
+    "maxJump": 0.459,
+    "maxRadial": 0.424,
+    "maxViewYawStep": 0.05,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 0,
+    "minHeadDist": 1.475,
+    "propKinds": {}
+   }
+  },
+  "outer_corner_aim": {
+   "note": "outer corner 1.4 m diagonal",
+   "slow": {
+    "frames": 359,
+    "maxJump": 0.138,
+    "maxRadial": 0.088,
+    "maxViewYawStep": 0.018,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 0,
+    "minHeadDist": 1.333,
+    "propKinds": {}
+   },
+   "fast": {
+    "frames": 126,
+    "maxJump": 0.437,
+    "maxRadial": 0.259,
+    "maxViewYawStep": 0.05,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 0,
+    "minHeadDist": 1.394,
+    "propKinds": {}
+   }
+  },
+  "outer_corner_aim_2": {
+   "note": "outer corner 1.4 m diagonal",
+   "slow": {
+    "frames": 359,
+    "maxJump": 0.138,
+    "maxRadial": 0.088,
+    "maxViewYawStep": 0.018,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 0,
+    "minHeadDist": 1.333,
+    "propKinds": {}
+   },
+   "fast": {
+    "frames": 126,
+    "maxJump": 0.437,
+    "maxRadial": 0.259,
+    "maxViewYawStep": 0.05,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 0,
+    "minHeadDist": 1.394,
+    "propKinds": {}
+   }
+  },
+  "inner_corner": {
+   "note": "inner corner (1.0/1.0 m)",
+   "slow": {
+    "frames": 359,
+    "maxJump": 0.124,
+    "maxRadial": 0.09,
+    "maxViewYawStep": 0.018,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 0,
+    "minHeadDist": 1.211,
+    "propKinds": {}
+   },
+   "fast": {
+    "frames": 126,
+    "maxJump": 0.291,
+    "maxRadial": 0.24,
+    "maxViewYawStep": 0.05,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 0,
+    "minHeadDist": 1.207,
+    "propKinds": {}
+   }
+  },
+  "inner_corner_aim": {
+   "note": "inner corner (1.0/1.0 m)",
+   "slow": {
+    "frames": 359,
+    "maxJump": 0.089,
+    "maxRadial": 0.062,
+    "maxViewYawStep": 0.018,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 0,
+    "minHeadDist": 1.09,
+    "propKinds": {}
+   },
+   "fast": {
+    "frames": 126,
+    "maxJump": 0.253,
+    "maxRadial": 0.172,
+    "maxViewYawStep": 0.05,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 0,
+    "minHeadDist": 1.097,
+    "propKinds": {}
+   }
+  },
+  "alley": {
+   "note": "alley 6.6 m",
+   "slow": {
+    "frames": 359,
+    "maxJump": 0.117,
+    "maxRadial": 0.075,
+    "maxViewYawStep": 0.018,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 0,
+    "minHeadDist": 2.853,
+    "propKinds": {}
+   },
+   "fast": {
+    "frames": 126,
+    "maxJump": 0.332,
+    "maxRadial": 0.213,
+    "maxViewYawStep": 0.05,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 0,
+    "minHeadDist": 2.858,
+    "propKinds": {}
+   }
+  },
+  "alley_aim": {
+   "note": "alley 6.6 m",
+   "slow": {
+    "frames": 359,
+    "maxJump": 0.048,
+    "maxRadial": 0.005,
+    "maxViewYawStep": 0.018,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 0,
+    "minHeadDist": 2.6,
+    "propKinds": {}
+   },
+   "fast": {
+    "frames": 126,
+    "maxJump": 0.13,
+    "maxRadial": 0.005,
+    "maxViewYawStep": 0.05,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 0,
+    "minHeadDist": 2.6,
+    "propKinds": {}
+   }
+  },
+  "wall_tight": {
+   "note": "wall face 0.85 m",
+   "slow": {
+    "frames": 359,
+    "maxJump": 0.146,
+    "maxRadial": 0.112,
+    "maxViewYawStep": 0.018,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 0,
+    "minHeadDist": 1.151,
+    "propKinds": {}
+   },
+   "fast": {
+    "frames": 126,
+    "maxJump": 0.333,
+    "maxRadial": 0.257,
+    "maxViewYawStep": 0.05,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 0,
+    "minHeadDist": 1.148,
+    "propKinds": {}
+   }
+  },
+  "wall_tight_aim": {
+   "note": "wall face 0.85 m",
+   "slow": {
+    "frames": 359,
+    "maxJump": 0.086,
+    "maxRadial": 0.067,
+    "maxViewYawStep": 0.018,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 0,
+    "minHeadDist": 1.02,
+    "propKinds": {}
+   },
+   "fast": {
+    "frames": 126,
+    "maxJump": 0.244,
+    "maxRadial": 0.179,
+    "maxViewYawStep": 0.05,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 0,
+    "minHeadDist": 1.026,
+    "propKinds": {}
+   }
+  },
+  "lamp_pole": {
+   "note": "lamp 1 m away",
+   "slow": {
+    "frames": 359,
+    "maxJump": 0.087,
+    "maxRadial": 0.02,
+    "maxViewYawStep": 0.018,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 17,
+    "minHeadDist": 4.73,
+    "propKinds": {}
+   },
+   "fast": {
+    "frames": 126,
+    "maxJump": 0.248,
+    "maxRadial": 0,
+    "maxViewYawStep": 0.05,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 6,
+    "minHeadDist": 5.212,
+    "propKinds": {}
+   }
+  },
+  "lamp_pole_aim": {
+   "note": "lamp 1 m away",
+   "slow": {
+    "frames": 359,
+    "maxJump": 0.048,
+    "maxRadial": 0.005,
+    "maxViewYawStep": 0.018,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 18,
+    "minHeadDist": 2.6,
+    "propKinds": {}
+   },
+   "fast": {
+    "frames": 126,
+    "maxJump": 0.13,
+    "maxRadial": 0.005,
+    "maxViewYawStep": 0.05,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 6,
+    "minHeadDist": 2.6,
+    "propKinds": {}
+   }
+  },
+  "traffic_light_pole": {
+   "note": "signal 1 m away",
+   "slow": {
+    "frames": 359,
+    "maxJump": 0.12,
+    "maxRadial": 0.078,
+    "maxViewYawStep": 0.018,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 17,
+    "minHeadDist": 3.168,
+    "propKinds": {}
+   },
+   "fast": {
+    "frames": 126,
+    "maxJump": 0.333,
+    "maxRadial": 0.22,
+    "maxViewYawStep": 0.05,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 6,
+    "minHeadDist": 3.169,
+    "propKinds": {}
+   }
+  },
+  "sign_post": {
+   "note": "sign 1 m away",
+   "slow": {
+    "frames": 359,
+    "maxJump": 0.087,
+    "maxRadial": 0.001,
+    "maxViewYawStep": 0.018,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 12,
+    "minHeadDist": 5.183,
+    "propKinds": {}
+   },
+   "fast": {
+    "frames": 126,
+    "maxJump": 0.248,
+    "maxRadial": 0,
+    "maxViewYawStep": 0.05,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 4,
+    "minHeadDist": 5.212,
+    "propKinds": {}
+   }
+  },
+  "sign_post_aim": {
+   "note": "sign 1 m away",
+   "slow": {
+    "frames": 359,
+    "maxJump": 0.048,
+    "maxRadial": 0.005,
+    "maxViewYawStep": 0.018,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 12,
+    "minHeadDist": 2.6,
+    "propKinds": {}
+   },
+   "fast": {
+    "frames": 126,
+    "maxJump": 0.13,
+    "maxRadial": 0.005,
+    "maxViewYawStep": 0.05,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 4,
+    "minHeadDist": 2.6,
+    "propKinds": {}
+   }
+  },
+  "tree": {
+   "note": "tree 1 m away",
+   "slow": {
+    "frames": 359,
+    "maxJump": 0.146,
+    "maxRadial": 0.112,
+    "maxViewYawStep": 0.018,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 26,
+    "minHeadDist": 3.549,
+    "propKinds": {}
+   },
+   "fast": {
+    "frames": 126,
+    "maxJump": 0.456,
+    "maxRadial": 0.379,
+    "maxViewYawStep": 0.05,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 9,
+    "minHeadDist": 3.534,
+    "propKinds": {}
+   }
+  },
+  "barrier": {
+   "note": "barrier 1 m away",
+   "slow": {
+    "frames": 359,
+    "maxJump": 0.116,
+    "maxRadial": 0.073,
+    "maxViewYawStep": 0.018,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 0,
+    "minHeadDist": 4.149,
+    "propKinds": {}
+   },
+   "fast": {
+    "frames": 126,
+    "maxJump": 0.33,
+    "maxRadial": 0.207,
+    "maxViewYawStep": 0.05,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 0,
+    "minHeadDist": 4.158,
+    "propKinds": {}
+   }
+  },
+  "bench": {
+   "note": "bench 1 m away",
+   "slow": {
+    "frames": 359,
+    "maxJump": 0.116,
+    "maxRadial": 0.073,
+    "maxViewYawStep": 0.018,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 0,
+    "minHeadDist": 3.659,
+    "propKinds": {}
+   },
+   "fast": {
+    "frames": 126,
+    "maxJump": 0.331,
+    "maxRadial": 0.208,
+    "maxViewYawStep": 0.05,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 0,
+    "minHeadDist": 3.656,
+    "propKinds": {}
+   }
+  },
+  "beside_truck": {
+   "note": "beside parked truck 1.9 m",
+   "slow": {
+    "frames": 359,
+    "maxJump": 0.11,
+    "maxRadial": 0.042,
+    "maxViewYawStep": 0.018,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 0,
+    "minHeadDist": 3.247,
+    "propKinds": {}
+   },
+   "fast": {
+    "frames": 126,
+    "maxJump": 0.266,
+    "maxRadial": 0.042,
+    "maxViewYawStep": 0.05,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 0,
+    "minHeadDist": 3.832,
+    "propKinds": {}
+   }
+  },
+  "beside_truck_aim": {
+   "note": "beside parked truck 1.9 m",
+   "slow": {
+    "frames": 359,
+    "maxJump": 0.102,
+    "maxRadial": 0.035,
+    "maxViewYawStep": 0.018,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 0,
+    "minHeadDist": 2.506,
+    "propKinds": {}
+   },
+   "fast": {
+    "frames": 126,
+    "maxJump": 0.164,
+    "maxRadial": 0.035,
+    "maxViewYawStep": 0.05,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 0,
+    "minHeadDist": 2.506,
+    "propKinds": {}
+   }
+  },
+  "car_entry_wall": {
+   "note": "standing at a car door, wall on the other side",
+   "slow": {
+    "frames": 359,
+    "maxJump": 0.122,
+    "maxRadial": 0.086,
+    "maxViewYawStep": 0.018,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 0,
+    "minHeadDist": 1.686,
+    "propKinds": {}
+   },
+   "fast": {
+    "frames": 126,
+    "maxJump": 0.336,
+    "maxRadial": 0.239,
+    "maxViewYawStep": 0.05,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 0,
+    "minHeadDist": 1.686,
+    "propKinds": {}
+   }
+  },
+  "walk_look_wall": {
+   "note": "wall face 0.85 m (walk + look around)",
+   "walk": {
+    "frames": 360,
+    "maxJump": 0.145,
+    "maxRadial": 0.05,
+    "maxViewYawStep": 0.022,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 0,
+    "minHeadDist": 1.735,
+    "propKinds": {}
+   }
+  },
+  "walk_look_corner": {
+   "note": "outer corner 1.4 m diagonal (walk + look around)",
+   "walk": {
+    "frames": 360,
+    "maxJump": 0.171,
+    "maxRadial": 0.085,
+    "maxViewYawStep": 0.022,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 0,
+    "minHeadDist": 1.729,
+    "propKinds": {}
+   }
+  },
+  "walk_look_pole": {
+   "note": "lamp 1 m away (walk + look around)",
+   "walk": {
+    "frames": 360,
+    "maxJump": 0.231,
+    "maxRadial": 0.136,
+    "maxViewYawStep": 0.022,
+    "yawSnaps": 0,
+    "inBuilding": 0,
+    "inProp": 0,
+    "underRoad": 0,
+    "inVehicle": 0,
+    "losBuilding": 0,
+    "losProp": 7,
+    "minHeadDist": 2.445,
+    "propKinds": {}
+   }
+  }
+ },
+ "gate": {
+  "outer_corner_1": "PASS",
+  "outer_corner_2": "PASS",
+  "outer_corner_3": "PASS",
+  "outer_corner_aim": "PASS",
+  "outer_corner_aim_2": "PASS",
+  "inner_corner": "PASS",
+  "inner_corner_aim": "PASS",
+  "alley": "PASS",
+  "alley_aim": "PASS",
+  "wall_tight": "PASS",
+  "wall_tight_aim": "PASS",
+  "lamp_pole": "PASS",
+  "lamp_pole_aim": "PASS",
+  "traffic_light_pole": "PASS",
+  "sign_post": "PASS",
+  "sign_post_aim": "PASS",
+  "tree": "PASS",
+  "barrier": "PASS",
+  "bench": "PASS",
+  "beside_truck": "PASS",
+  "beside_truck_aim": "PASS",
+  "car_entry_wall": "PASS",
+  "walk_look_wall": "PASS",
+  "walk_look_corner": "PASS",
+  "walk_look_pole": "PASS"
+ },
+ "pass": true
+}

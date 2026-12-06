@@ -1,0 +1,65 @@
+PASS  menu loads
+PASS  fresh save: only mission 1.1 unlocked
+PASS  chapter select shows 10 chapters, 9 locked
+PASS  new game starts (state=playing)
+PASS  player walks with W  [8.2 m]
+PASS  sprint is faster than walking  [10.3]
+PASS  player jumps with Space  [1.06]
+PASS  E enters the car
+PASS  car accelerates  [25.7 m/s]
+PASS  car steers (heading changed)  [1.09]
+PASS  car moved
+PASS  E exits the car
+PASS  pedestrians spawn  [40]
+PASS  traffic cars spawn  [22]
+PASS  traffic cars drive  [68.1 m]
+PASS  HUD elements present
+PASS  shooting hurts/kills a pedestrian  [{"dead":true,"hp":0,"hp0":40,"stars":2,"heat":1.3}]
+PASS  wanted level rises after crime  [heat 1.30]
+PASS  police spawn at 3 stars  [{"cars":4,"stars":2}]
+PASS  quality + post toggles apply without errors
+PASS  settings persisted to localStorage
+PASS  mission 1.1 completes (reach)  [{"types":["reach"],"passed":true,"state":"result","completedFlow":true,"active":false,"why":""}]
+PASS  completing 1.1 unlocks 1.2 only
+PASS  mission 1.2 [collect] completes
+PASS  mission 1.3 [eliminate] completes
+PASS  mission 2.1 [race] completes
+PASS  mission 2.2 [race] completes
+PASS  mission 2.3 [evade] completes
+PASS  mission 3.1 [reach] completes
+PASS  mission 3.2 [collect+reach] completes
+PASS  mission 3.3 [escort] completes
+PASS  mission 4.1 [defend] completes
+PASS  mission 4.2 [chase] completes
+PASS  mission 4.3 [collect+evade] completes
+PASS  mission 5.1 [reach] completes
+PASS  mission 5.2 [eliminate] completes
+PASS  mission 5.3 [evade] completes
+PASS  mission 6.1 [collect] completes
+PASS  mission 6.2 [evade] completes
+PASS  mission 6.3 [escort] completes
+PASS  mission 7.1 [chase] completes
+PASS  mission 7.2 [eliminate+collect] completes
+PASS  mission 7.3 [defend] completes
+PASS  mission 8.1 [collect] completes
+PASS  mission 8.2 [race] completes
+PASS  mission 8.3 [defend] completes
+PASS  mission 9.1 [evade] completes
+PASS  mission 9.2 [eliminate] completes
+PASS  mission 9.3 [escort] completes
+PASS  mission 10.1 [race] completes
+PASS  mission 10.2 [eliminate] completes
+PASS  mission 10.3 [defend+evade] completes
+PASS  all 30 missions completed via data-driven templates  [30/30]
+PASS  all 8 templates exercised  [collect,eliminate,race,evade,reach,escort,defend,chase]
+PASS  weapons unlocked by story (pistol, smg, arc)
+PASS  chapters/locks: no next mission after 10.3
+PASS  mission fail panel shown on timeout  [{"state":"result","stepBefore":0,"stepNow":1,"hasResult":"MISSION FAILED"}]
+PASS  Retry restarts mission
+PASS  player death -> wasted -> respawn  [{"s1":"dead","s2":"playing","hp":100,"dead":false}]
+PASS  Continue button appears after reload
+PASS  save restored (money, progress)  [{"state":"playing","money":12345,"done":4,"next":"2.2"}]
+PASS  pause menu opens with Esc
+PASS  no console/page errors during whole run
+
+63/63 checks passed
