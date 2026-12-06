@@ -33,10 +33,8 @@ npm run serve
 Browser-e kholo: **http://127.0.0.1:4173**
 
 ### Option B: GitHub theke
-> **Note:** nicher URL ta placeholder. Tumi repo GitHub-e upload korar por `YOUR_USERNAME` bodle nao.
-
 ```
-git clone https://github.com/YOUR_USERNAME/cinderlight-run.git
+git clone https://github.com/shariful-islam-raiyan/cinderlight-run.git
 cd cinderlight-run
 npm install
 npm run serve
@@ -227,22 +225,13 @@ Honest status: this is a clear step up in faces, hands, vehicles and foliage at 
 
 ---
 
-## GitHub-e upload (ami push korini)
+## GitHub repo
 
-Repo URL placeholder: `https://github.com/<YOUR-USERNAME>/<YOUR-REPO>.git` (nijer ta boshao).
+Repo: https://github.com/shariful-islam-raiyan/cinderlight-run
 
-1. github.com e login kore **New repository** > naam dao (e.g. `cinderlight-run`) > Create (README/gitignore tick dio na).
-2. Project folder-e PowerShell kholo ar chalao:
-```
-git init
-git add .
-git commit -m "Cinderlight Run visual upgrade"
-git branch -M main
-git remote add origin https://github.com/<YOUR-USERNAME>/<YOUR-REPO>.git
-git push -u origin main
-```
-3. Push-er shomoy GitHub username + Personal Access Token (password-er jaygay) chaibe. Token: GitHub > Settings > Developer settings > Tokens.
-4. `.gitignore` already node_modules, dist, zip ignore kore. Licensed GLB commit korar age licence/credit `ASSETS.md`-e likho.
+Update nite game folder-e `git pull`, tarpor `npm install`, tarpor `npm run serve` chalao. Save browser-er localStorage-e thake, tai same browser-e **http://127.0.0.1:4173** use korle game data delete hobe na. Browser-er site data clear koro na.
+
+Note: binary model/HDRI asset upload baki thakle fresh clone-e game full cholbe na; asset upload complete hole ei note update hobe.
 
 ## Trailer (optional)
 
