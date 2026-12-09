@@ -7,17 +7,17 @@ interface Stop {
 }
 // Lighting keyed by sun elevation (-1..1). Golden-hour coastal light sits around e = 0.03..0.22.
 const STOPS: Stop[] = [
-  { e: -0.30, zenith: 0x040716, horizon: 0x0a1230, sun: 0x8fa6dc, sunI: 0.75, hemiSky: 0x4a5fa8, hemiGround: 0x1c1432, hemiI: 0.7, exposure: 1.4, env: [0, 0, 1], envI: 0.8, glow: 0 },
-  { e: -0.10, zenith: 0x0d1238, horizon: 0x3a2a5c, sun: 0x9a8cd8, sunI: 0.7, hemiSky: 0x5a5ca8, hemiGround: 0x1a1030, hemiI: 0.7, exposure: 1.25, env: [0, 0.35, 0.65], envI: 0.75, glow: 0.2 },
-  { e: 0.02, zenith: 0x2b2f78, horizon: 0xff6a3c, sun: 0xff7a3a, sunI: 2.6, hemiSky: 0xff9a78, hemiGround: 0x3a2030, hemiI: 0.75, exposure: 1.0, env: [0, 1, 0], envI: 0.95, glow: 1 },
-  { e: 0.20, zenith: 0x4a74c0, horizon: 0xffb27a, sun: 0xffb866, sunI: 3.0, hemiSky: 0xffd2a8, hemiGround: 0x4a3a34, hemiI: 0.8, exposure: 0.95, env: [0.3, 0.7, 0], envI: 1.0, glow: 0.7 },
+  { e: -0.30, zenith: 0x071026, horizon: 0x16224a, sun: 0x8fa6dc, sunI: 0.85, hemiSky: 0x5a72c0, hemiGround: 0x241a3e, hemiI: 0.88, exposure: 1.58, env: [0, 0, 1], envI: 0.8, glow: 0 },
+  { e: -0.10, zenith: 0x141a48, horizon: 0x4a3570, sun: 0x9a8cd8, sunI: 0.8, hemiSky: 0x6a6cb8, hemiGround: 0x22163c, hemiI: 0.85, exposure: 1.38, env: [0, 0.35, 0.65], envI: 0.75, glow: 0.2 },
+  { e: 0.02, zenith: 0x353a6e, horizon: 0xe87a4e, sun: 0xff7a3a, sunI: 2.6, hemiSky: 0xff9a78, hemiGround: 0x3a2030, hemiI: 0.75, exposure: 1.0, env: [0, 1, 0], envI: 0.95, glow: 1 },
+  { e: 0.20, zenith: 0x4a74c0, horizon: 0xeeb287, sun: 0xffb866, sunI: 3.0, hemiSky: 0xffd2a8, hemiGround: 0x4a3a34, hemiI: 0.8, exposure: 0.95, env: [0.3, 0.7, 0], envI: 1.0, glow: 0.7 },
   { e: 0.60, zenith: 0x2f6fd0, horizon: 0xb4d6f2, sun: 0xffe6c0, sunI: 3.2, hemiSky: 0xbfdcff, hemiGround: 0x4a4a52, hemiI: 0.8, exposure: 0.85, env: [1, 0, 0], envI: 1.0, glow: 0.2 },
 ];
 
 export interface Grade { shadow: THREE.Color; highlight: THREE.Color; sat: number; contrast: number; exposure: number }
 const GRADES: Record<'day' | 'sunset' | 'night' | 'rain', { sh: number; hi: number; sat: number; con: number; exp: number }> = {
   day: { sh: 0xdde8ff, hi: 0xfff4e0, sat: 1.08, con: 1.04, exp: 1.0 },
-  sunset: { sh: 0xd8c4ff, hi: 0xffc890, sat: 1.22, con: 1.1, exp: 1.0 },
+  sunset: { sh: 0xd8c4ff, hi: 0xffc890, sat: 1.12, con: 1.1, exp: 1.0 },
   night: { sh: 0xc4cdf0, hi: 0xffe2f4, sat: 1.1, con: 1.1, exp: 1.0 },
   rain: { sh: 0xb8c8e0, hi: 0xd8e4f0, sat: 0.82, con: 1.08, exp: 1.0 },
 };
@@ -37,6 +37,7 @@ void main(){
   float t = pow(clamp(e, 0.0, 1.0), 0.45);
   vec3 col = mix(uHorizon, uZenith, t);
   col = mix(col, uGround, smoothstep(0.0, -0.18, e));
+  col = mix(col, uHorizon * 1.06, (1.0 - smoothstep(0.0, 0.16, abs(e))) * 0.35); // coastal haze band at horizon
   float sd = max(dot(d, uSunDir), 0.0);
   // golden-hour glare + sun disc
   vec3 glowCol = uSunCol * (pow(sd, 6.0) * 0.55 + pow(sd, 48.0) * 1.1) * uGlow * uSunVis * (1.0 - uOvercast*0.7);
@@ -48,7 +49,7 @@ void main(){
   // clouds on a projected plane
   if (e > 0.0) {
     vec2 uv = d.xz / (e + 0.18) * 0.9 + vec2(uTime * 0.004, uTime * 0.0015);
-    float n = fbm(uv * 1.6);
+    float n = fbm(uv * 1.6) * 0.72 + fbm(uv * 4.7 + vec2(uTime * 0.01, 0.0)) * 0.28; // two cloud scales
     float cov = mix(0.52, 0.12, uCover);
     float c = smoothstep(cov, cov + 0.28, n);
     c *= smoothstep(0.0, 0.14, e);
@@ -156,7 +157,7 @@ export class Sky {
     const fog = this.scene.fog as THREE.Fog;
     this.fogBase = fogFar;
     fog.color.copy(u.uHorizon.value).lerp(this.tmp.set(0x0a1020), this.night * 0.35).multiplyScalar(1 - this.night * 0.1);
-    fog.far = fogFar * lerp(1, 0.42, o); fog.near = lerp(lerp(40, 24, this.night), 8, o);
+    fog.far = fogFar * lerp(1, 0.42, o); fog.near = lerp(lerp(46, 36, this.night), 10, o);
 
     // key light = sun by day, moon at night
     const keyDir = el > -0.04 ? this.sunDir : u.uMoonDir.value;

@@ -24,7 +24,7 @@ export class Actor {
   tag: any = null; mission = false; look: string;
   // animation state
   seat: THREE.Object3D | null = null; sitK = 0; entryK = 1; t = Math.random() * 10; flinch = 0; aimPitch = 0; steerVis = 0; far = false; private dieT = 0; private skipF = 0; private headYaw = 0;
-  strafe = 1; bustT = 0; strideScale = 0.94 + Math.random() * 0.12; postureLean = (Math.random() - 0.5) * 0.06; animSpeed = 0; hipYaw = 0; prevX = NaN; prevZ = NaN; prevYaw = NaN; turnRate = 0; airK = 0; footL = 0; footR = 0; hipsLowest = 0; aimK = 0; lowK = 0; stance: [boolean, boolean] = [true, true];
+  strafe = 1; bustT = 0; private turnStepPh = 0; private turnK = 0; private startK = 0; private stopK = 0; private pivotK = 0; private strafeK = 0; private idleShift = 0; private takeoffK = 0; private wasAir = false; landK = 0; mvx = 0; mvz = 0; kx = 0; kz = 0; flinchX = 0; flinchZ = 0; recoilV = 0; meleeT = -1; meleeSide = 1; private swingPos = 0; private swingVel = 0; private prevVx = 0; private prevVz = 0; private leanF = 0; private leanL = 0; strideScale = 0.94 + Math.random() * 0.12; postureLean = (Math.random() - 0.5) * 0.06; animSpeed = 0; hipYaw = 0; prevX = NaN; prevZ = NaN; prevYaw = NaN; turnRate = 0; airK = 0; footL = 0; footR = 0; hipsLowest = 0; aimK = 0; lowK = 0; stance: [boolean, boolean] = [true, true];
   /** car interaction: seat offset (in seat space), forced sit blend, lean-in, driver head bias, throttle for pedal foot, hand IK targets */
   seatOff = new THREE.Vector3(); useSeatOff = false; sitForce: number | null = null; leanIn = 0; headBias = 0; pedal = 0; handTargets: { L: THREE.Vector3; R: THREE.Vector3 } | null = null; carAnim: any = null; walkSpeed = 1.6; hurtT = 0; losT = 0; blocked = false;
   /** face / hand animation state (blink, talk, hit cues, finger grips) */
@@ -43,7 +43,8 @@ export class Actor {
     if (kind) { const g = buildGun(kind); this.model.gunHolder.add(g); this.model.gun = g; }
   }
   /** Move horizontally with building collision; returns true if blocked. Axis-separated so a runner slides along walls/props instead of sticking. */
-  moveBy(dx: number, dz: number, city: City, r = 0.45) {
+  private lastCity: City | null = null;
+  moveBy(dx: number, dz: number, city: City, r = 0.45) { this.lastCity = city;
     let blocked = false;
     this.x += dx; let res = city.collideCircle(this.x, this.z, r);
     if (res.hit) { this.x = res.x; this.z = res.z; blocked = true; }
@@ -51,12 +52,24 @@ export class Actor {
     if (res.hit) { this.x = res.x; this.z = res.z; blocked = true; }
     return blocked;
   }
-  damage(n: number) {
+  /** Accelerate toward a desired ground velocity (m/s) with a human accel cap, then move with collision. Returns actual speed.
+   *  NPCs/peds use this so starts, stops and strafe flips have weight instead of instant velocity steps. */
+  moveVel(dx: number, dz: number, speed: number, dt: number, city: City, accel = 9) {
+    const l = Math.hypot(dx, dz); const tvx = l > 1e-4 ? (dx / l) * speed : 0, tvz = l > 1e-4 ? (dz / l) * speed : 0;
+    const dvx = tvx - this.mvx, dvz = tvz - this.mvz, dv = Math.hypot(dvx, dvz), maxDv = accel * dt;
+    if (dv > maxDv && dv > 0) { this.mvx += (dvx / dv) * maxDv; this.mvz += (dvz / dv) * maxDv; } else { this.mvx = tvx; this.mvz = tvz; }
+    if (Math.abs(this.mvx) > 0.001 || Math.abs(this.mvz) > 0.001) this.moveBy(this.mvx * dt, this.mvz * dt, city);
+    return Math.hypot(this.mvx, this.mvz);
+  }
+  damage(n: number, fromX?: number, fromZ?: number) {
     if (this.dead) return false;
     this.hp -= n; this.flinch = 1;
+    if (fromX !== undefined && fromZ !== undefined) { const dx = this.x - fromX, dz = this.z - fromZ, l = Math.hypot(dx, dz) || 1; this.flinchX = dx / l; this.flinchZ = dz / l; }
     if (this.hp <= 0) { this.hp = 0; this.dead = true; this.deadT = 0; return true; }
     return false;
   }
+  /** Impulse knockback (m/s): integrated in animate with ground friction, so hits shove instead of teleporting. */
+  knock(dx: number, dz: number, impulse: number) { const l = Math.hypot(dx, dz) || 1; this.kx += (dx / l) * impulse; this.kz += (dz / l) * impulse; const k = Math.hypot(this.kx, this.kz); if (k > 9) { this.kx *= 9 / k; this.kz *= 9 / k; } }
   /** Sit in a car (driver pose). The body is parented to the car so it moves with suspension and tilt. */
   sit(car: CarModel) { this.seat = car.seat; car.seat.add(this.model.group); this.entryK = 0; this.model.group.rotation.set(0, 0, 0); this.model.group.visible = true; }
   /** Leave the seat: return to the scene at world position (x,z) facing yaw; the pose blends back to standing. */
@@ -145,7 +158,7 @@ export class Actor {
     const browT = (this.speakT > 0 ? Math.max(0, Math.sin(this.faceT * 2.3)) * 0.0045 : 0) - hit * 0.006 - (this.aggro ? 0.0025 : 0);
     this.browV = damp(this.browV, browT, 12, dt); if (R.brows.userData.by === undefined) R.brows.userData.by = R.brows.position.y; R.brows.position.y = R.brows.userData.by + this.browV;
     // finger targets (curl 0..1 for index, middle, ring, pinky, thumb)
-    const tgt = this.fc; const rel = [0.22, 0.28, 0.34, 0.42, 0.18], fist = [0.52, 0.56, 0.6, 0.66, 0.34];
+    const tgt = this.fc; const rel = [0.12, 0.16, 0.2, 0.27, 0.1], fist = [0.52, 0.56, 0.6, 0.66, 0.34]; // relaxed hand hangs near-straight (was a claw)
     const L: number[] = rel.map((v, i) => v + (fist[i] - v) * runK), Rr: number[] = L.slice();
     const gunR = [clamp(0.3 + this.recoil * 0.3, 0, 1), 0.84, 0.88, 0.9, 0.5], gunL = [0.78, 0.82, 0.86, 0.9, 0.34], wheel = [0.72, 0.76, 0.8, 0.84, 0.46];
     const wR = Math.max(aK, lK) * (1 - k), wL = aK * (1 - k), wW = this.handTargets ? smooth((k - 0.35) / 0.65) : 0;
@@ -177,10 +190,16 @@ export class Actor {
       R.thL.rotation.set(-0.2 * buckle - 0.3 * tl, 0, 0.12 * tl); R.thR.rotation.set(0.1 * buckle, 0, -0.18 * tl); R.knL.rotation.x = 1.2 * buckle; R.knR.rotation.x = 0.7 * buckle;
       R.shL.rotation.set(-0.3 * tl, 0, 1.0 * tl); R.shR.rotation.set(-0.5 * tl, 0, -0.9 * tl); R.elL.rotation.x = -0.3 * tl; R.elR.rotation.x = -0.2 * tl;
       R.anL.rotation.set(0, 0, 0); R.anR.rotation.set(0, 0, 0);
-      R.spine.rotation.set(0.2 * buckle * (1 - tl), 0, 0); R.head.rotation.set(0.15 * tl, 0, 0.2 * tl); R.hips.position.y = 0.95 - 0.28 * buckle * (1 - tl); R.hips.rotation.set(0, 0, 0);
+      R.spine.rotation.set(0.2 * buckle * (1 - tl), 0, 0); R.head.rotation.set(0.15 * tl, 0, 0.2 * tl); R.hips.position.y = 0.95 - 0.28 * buckle * (1 - tl); R.hips.position.x = 0; R.hips.rotation.set(0, 0, 0);
       return;
     }
     this.dieT = 0;
+    if (!seated && (this.kx || this.kz)) { const ox = this.x, oz = this.z; if (this.lastCity) this.moveBy(this.kx * dt, this.kz * dt, this.lastCity); else { this.x += this.kx * dt; this.z += this.kz * dt; }
+      // wall contact kills the into-wall knock component (slide along it, don't keep shoving through)
+      if (dt > 1e-5) { const axv = (this.x - ox) / dt, azv = (this.z - oz) / dt; if (Math.abs(axv) < Math.abs(this.kx)) this.kx = axv; if (Math.abs(azv) < Math.abs(this.kz)) this.kz = azv; }
+      const fr = Math.exp(-(this.y > 0.05 ? 1.1 : 6.5) * dt); this.kx *= fr; this.kz *= fr; if (Math.hypot(this.kx, this.kz) < 0.03) this.kx = this.kz = 0; g.position.set(this.x, this.y, this.z); }
+    if (this.meleeT >= 0) { this.meleeT += dt / 0.52; if (this.meleeT >= 1) this.meleeT = -1; }
+    if (this.kind !== 'player' && !seated && (this.y > 0 || this.vy > 0)) { this.vy -= (this.vy > 0 ? 12.6 : 16.5) * dt; this.y += this.vy * dt; /* asymmetric gravity: floatier rise, weighted fall */ if (this.y <= 0) { if (this.vy < -3) this.landK = clamp((-this.vy - 3) / 5.5, 0.15, 1); this.y = 0; this.vy = 0; } g.position.y = this.y; } // NPC ballistic arc (run-over launch / knockback)
     // ---- measured ground velocity (so legs never run against a wall and strafe/backpedal animate correctly)
     let vx = 0, vz = 0, vmeas = 0;
     if (!seated && dt > 1e-5) {
@@ -192,20 +211,38 @@ export class Actor {
     this.animSpeed = damp(this.animSpeed, wantV, wantV > this.animSpeed ? 14 : 9, dt);
     const v = this.animSpeed;
     // travel direction relative to facing: legs follow travel, torso keeps facing (strafe / backpedal)
-    let rel = 0, dirSign = 1;
-    if (vmeas > 0.4) { rel = angleDiff(this.yaw, Math.atan2(vx, vz)); if (Math.abs(rel) > Math.PI / 2) { rel = wrapAngle(rel - Math.PI * Math.sign(rel)); dirSign = -1; } }
+    let rel = 0, dirSign = 1, relRaw = 0;
+    if (vmeas > 0.4) { relRaw = angleDiff(this.yaw, Math.atan2(vx, vz)); rel = relRaw; if (Math.abs(rel) > Math.PI / 2) { rel = wrapAngle(rel - Math.PI * Math.sign(rel)); dirSign = -1; } }
     this.hipYaw = damp(this.hipYaw, rel, 12, dt);
+    // ---- motion-matching style locomotion state (original procedural approximation, no external assets):
+    // start / stop / pivot / strafe / turn-in-place are detected from measured velocity + turn rate and
+    // blended as pose weights, the way a motion-matching system would pick start/stop/turn clips.
+    const accAlong = (dt > 1e-5 && vmeas > 0.2) ? ((vx - this.prevVx) * vx + (vz - this.prevVz) * vz) / (vmeas * dt) : 0;
+    this.startK = damp(this.startK, wantV > 0.6 && accAlong > 2.2 && v < 3.4 ? clamp((accAlong - 2.2) / 5, 0, 1) : 0, 10, dt);
+    this.stopK = damp(this.stopK, accAlong < -2.6 && v > 1.1 ? clamp((-accAlong - 2.6) / 6, 0, 1) : 0, 10, dt);
+    this.pivotK = damp(this.pivotK, Math.abs(this.turnRate) > 1.15 && v > 1.4 ? clamp((Math.abs(this.turnRate) - 1.15) / 2.2, 0, 1) : 0, 9, dt);
+    this.strafeK = damp(this.strafeK, vmeas > 0.4 ? Math.abs(Math.sin(relRaw)) : 0, 10, dt);
+    this.turnK = damp(this.turnK, v < 0.75 && Math.abs(this.turnRate) > 0.38 && !seated ? clamp((Math.abs(this.turnRate) - 0.38) / 1.6, 0, 1) : 0, 12, dt);
+    if (this.turnK > 0.02) this.turnStepPh += Math.abs(this.turnRate) * dt * (Math.PI / 0.62); // one shuffle-step per ~35 degrees of turn
+    this.idleShift = damp(this.idleShift, v < 0.25 && !seated ? Math.sin(this.t * 0.42 + this.id) * 0.5 + Math.sin(this.t * 0.17 + this.id * 2.1) * 0.5 : 0, 3, dt);
+    const airborne = this.y > 0.06 && !seated;
+    if (airborne && !this.wasAir && this.vy > 1) this.takeoffK = 1; // jump takeoff stretch
+    this.wasAir = airborne; this.takeoffK = damp(this.takeoffK, 0, 6, dt);
     const gate = smooth(v / 0.45);
     // ---- gait generator: planted feet move back at exactly ground speed (linear stance), swing is a Hermite arc, hips ride on 2-bone leg IK
-    const strideLen = (0.85 + 0.33 * v) * this.strideScale;                       // metres per full cycle (two steps)
-    const betaMin = !!this.weapon && !!this.model.gun ? 0.5 : 0.22; // gun-up movement is a grounded walk (always a foot down); only unarmed jog/sprint have a flight phase
-    const beta = clamp(0.64 - 0.4 * clamp((v - 1.2) / 6.2, 0, 1), betaMin, 0.64);       // stance duty factor (walk 0.64 -> sprint 0.24)
+    const betaMin = !!this.weapon && !!this.model.gun ? clamp(0.5 - Math.max(0, v - 4.5) * 0.09, 0.3, 0.5) : 0.22; // grounded with gun up; above ~4.5 m/s an armed run legitimately gains a flight phase
+    const beta = clamp(0.64 - 0.4 * clamp((v - 1.2) / 6.2, 0, 1) + this.pivotK * 0.13 + this.stopK * 0.06, betaMin, 0.8); // pivot/stop: longer double-support, planted foot carries the turn       // stance duty factor (walk 0.64 -> sprint 0.24)
+    // stride length (m/cycle) grows with speed, but stance foot travel S=beta*stride is capped to leg geometry
+    // (Smax 0.79 m walk -> 1.09 m sprint): excess speed becomes cadence, so hips stop crouching and planting stays exact
+    const strideCap = (sp: number) => Math.min((0.78 + 0.36 * sp) * this.strideScale, (0.72 + 0.05 * sp) / beta);
+    const strideLen = strideCap(v) * (1 - this.stopK * 0.2 - this.pivotK * 0.12 + this.startK * 0.07); // braking steps shorten, first start step reaches
+    const strideMeas = strideCap(wantV);                  // phase uses MEASURED speed so planted feet track the ground during accel/decel (no foot-slide lag)
     const S = beta * strideLen;                                                   // foot travel (hip-relative) during stance
     const runK = clamp((v - 3.2) / 3.4, 0, 1), walkK = gate;
-    if (v > 0.03) this.phase += dirSign * v * dt * Math.PI * 2 / strideLen;
+    if (wantV > 0.03) this.phase += dirSign * wantV * dt * Math.PI * 2 / strideMeas;
     const ph = this.phase, sn = Math.sin(ph), cs = Math.cos(ph);
     const armed = !!this.weapon && !!this.model.gun; const aimPose = armed && (aiming || this.kind === 'enemy' || this.kind === 'cop'); // the player lowers the gun when not aiming (low-ready)
-    this.recoil = damp(this.recoil, 0, 12, dt); this.flinch = damp(this.flinch, 0, 7, dt);
+    this.recoilV = clamp(this.recoilV + (-150 * this.recoil - 17 * this.recoilV) * dt, -9, 9); this.recoil = clamp(this.recoil + this.recoilV * dt, -0.3, 1.4); // capped spring velocity: full-auto fire saturates instead of oscillating ever wider this.flinch = damp(this.flinch, 0, 7, dt); // recoil: under-damped spring (~0.35 s settle, slight overshoot past zero)
     this.airK = damp(this.airK, this.y > 0.06 && !seated ? 1 : 0, 14, dt); const air = this.airK;
     const u0 = ((ph / (Math.PI * 2)) % 1 + 1) % 1;
     const mvS = -S * (1 - beta) / beta;                                           // hip-frame foot velocity at lift-off / touchdown (per swing unit)
@@ -214,7 +251,7 @@ export class Actor {
       if (u < beta) { const s1 = u / beta; return { fx: S / 2 - S * s1, lift: 0, st: true, s: s1 }; }
       const s1 = (u - beta) / (1 - beta), s2 = s1 * s1, s3 = s2 * s1;
       const fx = (2 * s3 - 3 * s2 + 1) * (-S / 2) + (s3 - 2 * s2 + s1) * mvS + (-2 * s3 + 3 * s2) * (S / 2) + (s3 - s2) * mvS;
-      return { fx, lift: liftAmp * Math.sin(Math.PI * s1), st: false, s: s1 };
+      return { fx, lift: liftAmp * (1 + this.strafeK * 0.45) * Math.sin(Math.PI * Math.pow(s1, 0.78)), st: false, s: s1 }; // fast rise off the toe, soft heel-strike
     };
     const lg = [leg(u0), leg((u0 + 0.5) % 1)];
     const Lmax = 0.91, comp = 0.1 * runK + 0.02 * walkK;
@@ -237,16 +274,25 @@ export class Actor {
     // toe / heel pivot: the contact point (toe tip at push-off, heel at touchdown) stays put in the world while the foot pitches about it, so the ankle shifts by the arc difference
     const pivX = (pf: number) => pf > 0 ? 0.1675 * (1 - Math.cos(pf)) : 0.0775 * (Math.cos(pf) - 1);
     this.stance[0] = lg[0].st; this.stance[1] = lg[1].st;
-    const hipY = Hh + 0.03 + Math.sin(this.t * 1.7) * 0.003 * (1 - walkK);
+    this.landK = damp(this.landK, 0, 7, dt); // landing absorption decays over ~0.3 s
+    const hipY = Hh + 0.03 + Math.sin(this.t * 1.7) * 0.003 * (1 - walkK) - this.landK * 0.16 - Math.abs(this.idleShift) * 0.012 - this.turnK * 0.02 + this.takeoffK * 0.035 - this.stopK * 0.03; // knees/hips sink up to 16 cm on a hard landing
     this.hipsLowest = hipY;
     // pelvis roll/twist and chest counter-rotation (left foot forward at u=0 => left hip forward)
-    const hipsRoll = -cs * 0.03 * walkK, hipsTwist = -cs * (0.08 + 0.1 * runK) * walkK;
-    const arm = (0.28 + 0.5 * runK) * walkK * clamp(strideLen / 2.2, 0.5, 1.3);
+    const hipsRoll = -cs * 0.03 * walkK + this.idleShift * 0.035 + clamp(this.turnRate * v * 0.01, -0.09, 0.09), hipsTwist = -cs * (0.08 + 0.1 * runK) * walkK + this.strafeK * 0.1 * Math.sign(Math.sin(relRaw) || 1) * walkK;
+    const arm = (0.28 + 0.62 * runK) * walkK * clamp(strideLen / 2.2, 0.5, 1.3) * (1 - this.strafeK * 0.35); // sprint arm pump; strafe arms guard instead of swinging wide
+    // arm swing is a spring chasing the gait (k=95, c=13): arms lag reversals and overshoot slightly, like real pendulum inertia
+    this.swingVel += (95 * (cs * arm - this.swingPos) - 13 * this.swingVel) * dt; this.swingPos += this.swingVel * dt;
+    // acceleration lean: torso pitches/rolls into accel, brakes and lateral direction changes (smoothed, ~0.15 s)
+    if (dt > 1e-5 && !seated) { const ax = clamp((vx - this.prevVx) / dt, -14, 14), az = clamp((vz - this.prevVz) / dt, -14, 14); const sy = Math.sin(this.yaw), cy = Math.cos(this.yaw); this.leanF = damp(this.leanF, clamp((ax * sy + az * cy) * 0.011, -0.13, 0.16), 7, dt); this.leanL = damp(this.leanL, clamp((ax * cy - az * sy) * 0.009, -0.12, 0.12), 7, dt); }
+    this.prevVx = vx; this.prevVz = vz;
     const P = {
-      shLx: cs * arm - 0.04, shRx: -cs * arm - 0.04, shLy: 0, shRy: 0, shLz: 0.07 + 0.05 * walkK, shRz: -0.07 - 0.05 * walkK,
-      elLx: -(0.2 + 0.25 * walkK + 0.7 * runK) - 0.2 * walkK * Math.max(0, -cs), elRx: -(0.2 + 0.25 * walkK + 0.7 * runK) - 0.2 * walkK * Math.max(0, cs),
-      spx: runK * 0.28 + walkK * 0.05 + this.postureLean, spy: 0, chy: -hipsTwist * 1.3, hdx: -runK * 0.16 - walkK * 0.02, hipY,
-      chx: Math.sin(this.t * 1.7) * 0.015 * (1 - walkK), spz: -this.turnRate * 0.035 * walkK,
+      shLx: this.swingPos - 0.04 + this.landK * 0.55 - air * 0.35 + Math.sin(this.t * 1.7) * 0.02 * (1 - walkK), shRx: -this.swingPos - 0.04 + this.landK * 0.55 - air * 0.35 - Math.sin(this.t * 1.7) * 0.02 * (1 - walkK),
+      shLy: 0, shRy: 0, shLz: 0.07 + 0.05 * walkK + air * 0.5 + this.landK * 0.3 + cs * 0.03 * runK, shRz: -0.07 - 0.05 * walkK - air * 0.5 - this.landK * 0.3 + cs * 0.03 * runK, // air/landing: arms out for balance; sprint shoulder roll
+      elLx: -(0.2 + 0.25 * walkK + 0.85 * runK) - 0.28 * walkK * Math.max(0, -cs), elRx: -(0.2 + 0.25 * walkK + 0.85 * runK) - 0.28 * walkK * Math.max(0, cs),
+      spx: runK * 0.28 + walkK * 0.05 + this.postureLean + this.landK * 0.22 + this.leanF * walkK + this.startK * 0.15 - this.stopK * 0.09 + this.pivotK * 0.06 - this.takeoffK * 0.08,
+      spy: clamp(-this.turnRate * 0.028, -0.14, 0.14) * walkK + this.turnK * clamp(this.turnRate * 0.09, -0.22, 0.22), // chest leads a turn-in-place, feet shuffle after
+      chy: -hipsTwist * 1.3, hdx: -runK * 0.16 - walkK * 0.02 - this.startK * 0.05 + this.stopK * 0.04, hipY,
+      chx: Math.sin(this.t * 1.7) * 0.015 * (1 - walkK), spz: -this.turnRate * 0.035 * walkK + this.leanL * walkK + clamp(this.turnRate * v * 0.014, -0.13, 0.13) + this.idleShift * 0.02,
     };
     // ---- weapon stance: smooth blend between walking arms, low-ready and the two-handed aim pose (no snapping)
     this.aimK = damp(this.aimK, armed && aimPose ? 1 : 0, 13, dt); this.lowK = damp(this.lowK, armed && !aimPose ? 1 : 0, 9, dt);
@@ -256,12 +302,23 @@ export class Actor {
     }
     if (aK > 0.001) {
       const ap = clamp(this.aimPitch, -0.7, 0.9); const rc = this.recoil;
-      const T = { shRx: -Math.PI / 2 - ap - rc * 0.16, shRy: 0.1, shRz: -0.03, elRx: -0.1 - rc * 0.1, shLx: -1.3 - ap - rc * 0.1, shLy: -0.58, shLz: 0.02, elLx: -0.6, spy: -0.22, spx: P.spx - rc * 0.05, hdx: -ap * 0.5 - 0.02 };
+      const sway = Math.sin(this.t * 1.35) * 0.006 + Math.sin(this.t * 2.7 + 1.3) * 0.0025; // breathing aim sway (~0.5 deg), grows with exertion below
+      const T = { shRx: -Math.PI / 2 - ap - rc * 0.16 + sway * (1 + runK * 2), shRy: 0.1, shRz: -0.03, elRx: -0.1 - rc * 0.1, shLx: -1.3 - ap - rc * 0.1, shLy: -0.58, shLz: 0.02, elLx: -0.6, spy: -0.22, spx: P.spx - rc * 0.05, hdx: -ap * 0.5 - 0.02 };
       for (const key of Object.keys(T) as (keyof typeof T)[]) (P as any)[key] += (T[key] - (P as any)[key]) * aK;
     }
     let gunH = aK * (Math.PI / 2);                                  // FK start; the world-space blocks below refine it
-    // hit reaction: torso snaps back, arms jerk
-    P.spx -= this.flinch * 0.4; P.hdx += this.flinch * 0.25; P.shLx += this.flinch * 0.5; P.shRx += this.flinch * 0.4;
+    // hit reaction: torso bends ALONG the push direction (shot from front = snap back, from behind = pitch forward, side = roll)
+    { const sy = Math.sin(this.yaw), cy = Math.cos(this.yaw); const hasDir = this.flinchX || this.flinchZ; const fd = hasDir ? this.flinchX * sy + this.flinchZ * cy : -1, sd = hasDir ? this.flinchX * cy - this.flinchZ * sy : 0;
+      P.spx += this.flinch * 0.38 * fd; P.spz += this.flinch * 0.3 * sd; P.hdx -= this.flinch * 0.22 * fd; P.shLx += this.flinch * 0.5; P.shRx += this.flinch * 0.4; }
+    // melee swing (0.52 s: windup 0-0.14 s, strike 0.14-0.24 s, recovery to 0.52 s): hips lead, chest follows, striking arm arcs across
+    let meleeStrike = 0;
+    if (this.meleeT >= 0) { const mt = this.meleeT, sd = this.meleeSide;
+      const wind = mt < 0.27 ? Math.sin(mt / 0.27 * Math.PI / 2) : Math.max(0, 1 - (mt - 0.27) / 0.2);
+      const strike = mt < 0.27 ? 0 : mt < 0.46 ? Math.sin((mt - 0.27) / 0.19 * Math.PI / 2) : Math.max(0, 1 - (mt - 0.46) / 0.54);
+      meleeStrike = strike;
+      P.spy += sd * (wind * 0.45 - strike * 0.55); P.spz += sd * strike * 0.07; P.spx += strike * 0.18 - wind * 0.06;
+      if (sd > 0) { P.shRx += wind * 0.9 - strike * 1.9; P.shRy += -wind * 0.5 + strike * 0.85; P.elRx += -wind * 0.7 + strike * 0.25; P.shLx += strike * 0.5; }
+      else { P.shLx += wind * 0.9 - strike * 1.9; P.shLy += wind * 0.5 - strike * 0.85; P.elLx += -wind * 0.7 + strike * 0.25; P.shRx += strike * 0.5; } }
     // ---- head tracking
     let want = this.headBias; if (this.lookTarget) want = clamp(angleDiff(this.yaw, Math.atan2(this.lookTarget.x - this.x, this.lookTarget.z - this.z)), -1.1, 1.1);
     this.headYaw = damp(this.headYaw, want, 6, dt);
@@ -269,18 +326,23 @@ export class Actor {
     const k = this.sitK; const L = (a: number, b: number) => a + (b - a) * k;
     if (k > 0.001) { gunH = L(gunH, 0); }
     const st = this.steerVis;
-    R.hips.position.y = L(P.hipY, 0.95);
+    R.hips.position.y = L(P.hipY, 0.95); R.hips.position.x = this.idleShift * 0.028 * (1 - k) + this.turnK * Math.sin(this.turnStepPh) * 0.012;
     R.hips.rotation.set(0, L(this.hipYaw + hipsTwist, 0), L(hipsRoll, 0));
     R.hips.updateMatrix();
     { // legs: 3D IK from the (twisting, rolling) hips to world-planted ankles
       const { fV, fQh, fY } = Actor; fQh.setFromEuler(R.hips.rotation).invert();
       const solve = (l: { fx: number; lift: number }, pf: number, sx: number, th: THREE.Bone) => {
-        fV.set(sx * 0.137, l.lift * gate + rise(pf), l.fx * gate + pivX(pf)).applyAxisAngle(fY, this.hipYaw).sub(R.hips.position).applyQuaternion(fQh);
+        const width = 0.137 + this.strafeK * 0.06 + this.turnK * 0.025 + this.landK * 0.04; // wider base: strafe / turning / landing
+        const tStep = Math.sin(this.turnStepPh + (sx > 0 ? 0 : Math.PI));
+        const turnFx = this.turnK * tStep * 0.09, turnLift = this.turnK * Math.max(0, tStep) * 0.075; // alternating shuffle steps while turning in place (no foot skating)
+        const meleeFx = meleeStrike * (sx * this.meleeSide > 0 ? 0.2 : -0.13); // striking-side foot plants forward, rear foot braces
+        fV.set(sx * width, l.lift * gate + rise(pf) + turnLift, l.fx * gate + pivX(pf) + turnFx + meleeFx).applyAxisAngle(fY, this.hipYaw).sub(R.hips.position).applyQuaternion(fQh);
         return this.legIK3(fV.x - th.position.x, fV.y - th.position.y, fV.z - th.position.z);
       };
       const [aL, cL, kL] = solve(lg[0], pfs[0], 1, R.thL), [aR, cR, kR] = solve(lg[1], pfs[1], -1, R.thR);
-      R.thL.rotation.set(L(aL * swing + air * -0.5, -1.5), 0, L(cL * swing, 0.04)); R.thR.rotation.set(L(aR * swing + air * 0.25, -1.5 + this.pedal * 0.12), 0, L(cR * swing, -0.04));
-      R.knL.rotation.x = L(kL * swing + air * 1.1, 1.5); R.knR.rotation.x = L(kR * swing + air * 0.5, 1.5 - this.pedal * 0.15);
+      const riseK = clamp(this.vy / 5, -1, 1); // rising: knees tuck; falling: legs reach for the ground, arms windmill slightly (in P via air below)
+      R.thL.rotation.set(L(aL * swing + air * (-0.5 - 0.25 * riseK), -1.5), 0, L(cL * swing, 0.04)); R.thR.rotation.set(L(aR * swing + air * (0.25 - 0.35 * riseK), -1.5 + this.pedal * 0.12), 0, L(cR * swing, -0.04));
+      R.knL.rotation.x = L(kL * swing + air * (1.1 + 0.5 * Math.max(0, riseK) - 0.45 * Math.max(0, -riseK)), 1.5); R.knR.rotation.x = L(kR * swing + air * (0.5 + 0.4 * Math.max(0, riseK) - 0.25 * Math.max(0, -riseK)), 1.5 - this.pedal * 0.15);
     }
     // ankles: cancel the shin's swing so the foot follows the gait foot-pitch (flat on the ground), toe pressing the pedal when driving
     { const pfL = pfs[0] * swing + air * 0.35, pfR = pfs[1] * swing + air * 0.35;

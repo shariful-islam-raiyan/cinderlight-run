@@ -2,7 +2,7 @@
 
 ## Audit result in one paragraph
 
-**No Sketchfab (or other third-party) model is used in this build** (v4 added original Blender-authored GLBs, see the last section). While preparing this project, outbound requests to `sketchfab.com` and `api.sketchfab.com` were refused by the build sandbox's network proxy (HTTP 403 on CONNECT), so the downloadable flag, licence, file format and rig/animation info of the 26 listed models could not be read. Sketchfab downloads also require a logged-in account and per-model licence acceptance, and scraping or ripping models is not allowed. Because nothing could be verified as legally downloadable, **every model below is marked BLOCKED (unverified) and replaced by an original low-poly procedural stand-in** that is generated in code. The game therefore ships with zero third-party art and needs no attribution. Art is either original Blender-authored GLBs (v4) or original procedural code.
+**Update 2026-12-09:** owner-supplied CC-BY-4.0 models were added later; see the "User-uploaded models" section at the end for credits and the two USDZ sets whose licence is still to be confirmed. The audit below describes the earlier build, in which no Sketchfab model was used. While preparing this project, outbound requests to `sketchfab.com` and `api.sketchfab.com` were refused by the build sandbox's network proxy (HTTP 403 on CONNECT), so the downloadable flag, licence, file format and rig/animation info of the 26 listed models could not be read. Sketchfab downloads also require a logged-in account and per-model licence acceptance, and scraping or ripping models is not allowed. Because nothing could be verified as legally downloadable, **every model below is marked BLOCKED (unverified) and replaced by an original low-poly procedural stand-in** that is generated in code. The game therefore ships with zero third-party art and needs no attribution. Art is either original Blender-authored GLBs (v4) or original procedural code.
 
 Columns marked `not verified` were not readable from the sandbox. They are not guesses presented as facts.
 
@@ -183,3 +183,20 @@ What is **still not** Blender-authored: building shells and facade cornices, boa
 
 Regenerate only the v5 parts: `BPY_PYTHON=/path/to/python node tools/build-blender-assets.mjs chars` (or `cars`, `props`), then `npm run build`. The GLBs are committed in `public/models/`, so players never need Blender.
 
+
+## User-uploaded models (added 2026-12-09, optimized into `public/models/user/`)
+
+| Upload | Licence (from file) | Audit | Used as | Optimization |
+|---|---|---|---|---|
+| `just_people.zip` "Just People" by Miguelangelo Rosario | CC-BY-4.0, credit required | 20 people, 1 skin (703 joints), 1 animation, 54k tris | Animated crowd (6 people) at Lowrail Market + Food Street | Subset, simplify, 256px textures, meshopt; 9.0k tris, 3.7MB (mostly animation) |
+| `smart_phone_school_project.zip` by Ole Gunnar Isager | CC-BY-4.0, credit required | 475 tris, no textures | Phone props on cafe/market tables | Join + meshopt; 8KB |
+| `bmw_m4csl_2_f7gb.zip` by Mpgs Studios | CC-BY-4.0, credit required | 988k tris, 70MB scene.bin, BMW logos | Debadged generic "Cinder GT Coupe" show car at Rustjaw Garage (parked, not drivable) | 42 logo nodes dropped, position-merge + meshopt decimate to 26.7k tris, 187KB |
+| `city_mapnot_a_scan_0_pne6.glb` "City map (not a scan)" by Pasha | CC-BY-4.0 (in GLB extras), credit required | 67k tris, 100 materials, 107 textures, 25MB | City-model exhibit on a plinth at the university | Decimate to 23.6k tris, 160px textures, meshopt; 800KB |
+| `CCity_Building_Set_1.usdz` | No licence file inside USDZ — attribution TBC, user-provided | Whole city set, 31k tris, 1357 meshes, cm scale | Clinic, Paramount Cinema, Laundrette, Pawn Shop, Fish Factory, Apartments, Projects, street lamps on empty lots | USD->GLB subtree extraction (`tools/dev/usd2glb.py` equivalent), merged by material, 512px textures; ~0.1-0.16MB each |
+| `Neighbourhood_City_Modular_lowpoly_1_71dt.usdz` | No licence file inside USDZ — attribution TBC, user-provided | Whole neighbourhood, 415k tris (incl. an 18k-tri car, not used) | One modular house in Marlowe Rows | USD->GLB extraction + decimate 36k -> 5.3k tris, 242KB |
+
+Required CC-BY credits (also shown in the game's main-menu footer):
+- This work is based on "Just People" (https://sketchfab.com/3d-models/just-people-9310a99c9ee54a1d9f4b51a152441813) by Miguelangelo Rosario (https://sketchfab.com/miguelangelo2k) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "Smart Phone (School Project)" (https://sketchfab.com/3d-models/smart-phone-school-project-5134059a9eb844c1b106e4cb7eafd88c) by Ole Gunnar Isager (https://sketchfab.com/FrenchBaguette) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+- This work is based on "BMW M4csl" (https://sketchfab.com/3d-models/bmw-m4csl-b53782a00cc240a191d5d7d005af1423) by Mpgs Studios (https://sketchfab.com/mpgs.studio) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) — debadged and renamed in-game; no BMW branding is shown.
+- "City map (not a scan)" by Pasha (https://sketchfab.com/Pasha.) licensed under CC-BY-4.0, via Sketchfab.

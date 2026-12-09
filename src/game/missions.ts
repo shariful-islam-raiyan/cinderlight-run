@@ -106,6 +106,7 @@ class RaceStep extends Step {
       const rc = this.cps[Math.min(ri, n - 1)];
       if (Math.hypot(v.x - rc.x, v.z - rc.z) < 15) { ri++; this.rIdx.set(v, ri); if (ri >= n) return this.failWith('A rival won the race.'); const nc = this.cps[ri]; setPath(v, nc.x, nc.z); }
       let cap = v.tag.cap * (ri > this.idx + 1 ? 0.8 : ri < this.idx - 1 ? 1.15 : 1);
+      cap = cautionCap(g, v, cap, false); // rivals brake for queues/each other/peds instead of pile-driving (lights still run: it's a race)
       v.ctrl.hand = false;
       followPath(v, cap, dt, false);
     }
@@ -135,6 +136,7 @@ class CollectStep extends Step {
       const x = rp.x + (rp.heading === 0 ? rand(-3, 3) : 0), z = rp.z + (rp.heading === 0 ? 0 : rand(-3, 3));
       if (Math.abs(x) > 620 || Math.abs(z) > 620) continue;
       if (this.items.some((q) => Math.hypot(q.x - x, q.z - z) < 28)) continue;
+      if (g.city.collideCircle(x, z, 1.4).hit) continue; // never bury a collectible inside a prop/building footprint
       const grp = new THREE.Group();
       const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.7, 0), new THREE.MeshBasicMaterial({ color }));
       const halo = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.07, 6, 18), new THREE.MeshBasicMaterial({ color }));
@@ -275,7 +277,7 @@ class EscortStep extends Step {
         h.tag.fireT = rand(0.8, 1.4);
         const atPlayer = Math.hypot(h.x - p.x, h.z - p.z) < 22 && Math.random() < 0.4;
         const tx = atPlayer ? p.x : car.x, tz = atPlayer ? p.z : car.z;
-        g.tracer(h.x, 1.4, h.z, tx + rand(-1, 1), 1.1, tz + rand(-1, 1), 0xff9060); g.audio.shot('pistol');
+        g.tracer(h.x, 1.4, h.z, tx + rand(-1, 1), 1.1, tz + rand(-1, 1), 0xff9060); g.audio.shotFrom('pistol', h.x, h.z);
         if (Math.random() < 0.4) { if (atPlayer) g.hurtPlayer(4, h.x, h.z); else car.damage(3); }
       }
     }
@@ -381,9 +383,11 @@ export class MissionRunner {
     g.markers = []; g.player.setWeapon(g.player.weapon);
     if (withIntro) {
       g.setState('dialogue');
-      const poi = POIS[m.start]; const run = () => { g.cinema.begin(poi); g.ui.showDialogue(m.intro, `${m.id} ${m.title}`, () => { g.setState('playing'); g.input.lock(); this.begin(); }); };
+      const poi = POIS[m.start];
+      const run = () => { g.ui.showDialogue(m.intro, `${m.id} ${m.title}`, () => { g.setState('playing'); g.input.lock(); g.audio.missionStart(); this.begin(); }); };
       const ch = chapters.find((c) => c.n === m.chapter); const first = ch && ch.missions[0]?.id === m.id && !g.save.completed.includes(m.id);
-      if (first && g.settings.cutscenes && ch) g.ui.showChapterCard(ch.n, ch.title, ch.summary, run); else run();
+      if (first && g.settings.cutscenes && ch) { g.cinema.beginChapter(poi); g.audio.chapter(); g.ui.showChapterCard(ch.n, ch.title, ch.summary, run); }
+      else { g.cinema.begin(poi); run(); }
     }
     else this.begin();
   }
@@ -403,7 +407,7 @@ export class MissionRunner {
     if (!this.active || !this.step) return;
     const r = this.step.update(dt);
     if (r === 'ok') {
-      this.step.end(); this.g.audio.pickup();
+      this.step.end(); this.g.audio.objective();
       this.stepIdx++;
       if (this.stepIdx >= this.active.steps.length) { this.step = null; this.complete(); } else this.startStep();
     } else if (r === 'fail') { const why = this.step.failReason; this.fail(why); }

@@ -1,7 +1,13 @@
 import { DEFAULT_SETTINGS, Settings } from '../config';
 
+export const DEFAULT_PLAYER_NAME = 'Alex';
+/** Trim/cap a player-entered hero name; blank becomes the default. */
+export const cleanPlayerName = (raw?: string | null) =>
+  (raw ?? '').replace(/[<>&"']/g, '').trim().slice(0, 18) || DEFAULT_PLAYER_NAME;
+
 export interface SaveData {
   v: 1;
+  playerName: string;
   completed: string[];
   money: number;
   weapons: string[];
@@ -11,7 +17,7 @@ export interface SaveData {
 const SAVE_KEY = 'cinderlight-run-save-v1';
 const SET_KEY = 'cinderlight-run-settings-v1';
 
-export const newSave = (): SaveData => ({ v: 1, completed: [], money: 500, weapons: [], playTime: 0, kills: 0 });
+export const newSave = (playerName?: string): SaveData => ({ v: 1, playerName: cleanPlayerName(playerName), completed: [], money: 500, weapons: [], playTime: 0, kills: 0 });
 
 export function loadSave(): SaveData | null {
   try {
@@ -19,7 +25,7 @@ export function loadSave(): SaveData | null {
     if (!raw) return null;
     const d = JSON.parse(raw);
     if (!d || d.v !== 1 || !Array.isArray(d.completed)) return null;
-    return { ...newSave(), ...d };
+    const merged = { ...newSave(), ...d }; merged.playerName = cleanPlayerName(merged.playerName); return merged;
   } catch {
     return null;
   }

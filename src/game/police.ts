@@ -1,7 +1,7 @@
 import { HALF } from '../config';
 import { Vehicle } from '../entities/vehicle';
 import { clamp, rand } from '../util';
-import { driveToward, followPath, roadPointNear, setPath, spawnEnemy, driveTag, Pt } from './ai';
+import { cautionCap, driveToward, followPath, roadPointNear, setPath, spawnEnemy, driveTag, Pt } from './ai';
 import type { Game } from './game';
 
 export class PoliceManager {
@@ -100,12 +100,12 @@ export class PoliceManager {
     this.roadblocks = this.cars.filter((v) => v.tag?.roadblock && !v.destroyed).length / 2 | 0;
 
     // --- car AI
-    let sirenNear = false, sirenD = 999;
+    let sirenNear = false, sirenD = 999, sirenX = 0, sirenZ = 0;
     for (const v of this.cars) {
       const d = Math.hypot(v.x - p.x, v.z - p.z);
       v.siren(g.time, stars > 0);
       if (v.destroyed) { v.despawnT += dt; if (v.despawnT > 12) g.removeVehicle(v); continue; }
-      if (d < 140 && stars > 0) { sirenNear = true; if (d < sirenD) sirenD = d; }
+      if (d < 140 && stars > 0) { sirenNear = true; if (d < sirenD) { sirenD = d; sirenX = v.x; sirenZ = v.z; } }
       const dd = driveTag(v);
       if (stars === 0) {
         // leave the scene
@@ -119,8 +119,8 @@ export class PoliceManager {
       // pursuit target: lead the player's motion; each cruiser takes a different lateral slot so they flank instead of stacking
       let tx = this.sightT < 1 ? p.x : this.lastSeen.x, tz = this.sightT < 1 ? p.z : this.lastSeen.z;
       if (this.sightT < 1 && p.vehicle) {
-        const pv = p.vehicle; const lead = clamp(Math.hypot(pv.x - v.x, pv.z - v.z) / 22, 0, 1.6); const slot = ((this.cars.indexOf(v) % 3) - 1) * 3.2;
-        tx += Math.sin(pv.heading) * pv.speed * lead + Math.cos(pv.heading) * slot; tz += Math.cos(pv.heading) * pv.speed * lead - Math.sin(pv.heading) * slot;
+        const pv = p.vehicle; const lead = clamp(Math.hypot(pv.x - v.x, pv.z - v.z) / 22, 0, 1.6); const ci = this.cars.indexOf(v); const slot = ((ci % 5) - 2) * 2.7; const stagger = (ci % 3) * 5; // 5 flank slots (6-7 cruisers no longer share 3) + longitudinal stagger so the pack is a formation, not a wall
+        tx += Math.sin(pv.heading) * (pv.speed * lead - stagger) + Math.cos(pv.heading) * slot; tz += Math.cos(pv.heading) * (pv.speed * lead - stagger) - Math.sin(pv.heading) * slot;
       }
       const dist = Math.hypot(tx - v.x, tz - v.z);
       if (v.tag.dismounted && !v.tag.roadblock) {
@@ -132,12 +132,16 @@ export class PoliceManager {
       const cap = this.cap(stars); v.tag.hardCap = cap; v.tag.smooth = !this.legacy;
       // Pursuit speed = the player's speed + a gap term (close the distance when far, hang on the bumper when near), clamped to the star cap. Deterministic: no random speed term,
       // so the same chase plays out the same way run after run. On foot: approach briskly and arrive (officers dismount < 17 m).
-      const pv = p.vehicle; const gapWant = stars >= 3 ? 14 : 24;
+      const pv = p.vehicle;
+      // following gap grows with the player's speed (~0.45 s headway + 10 m): cruisers pressure the bumper at city speed
+      // but keep a braking margin at 30+ m/s instead of ramming at a fixed 14 m
+      const gapWant = (stars >= 3 ? 9 : 13) + (pv ? pv.speed * ((stars >= 3 ? 0.42 : 0.55) + 0.25 * g.weather.wet) : 0); // wet roads: longer following headway
       // On foot the cruisers stage an arrest, they do not run the player down: approach speed follows the player's pace and stays
       // escapable (a sprinting player at 7-8.6 m/s must be able to open a gap; pressure comes from officers and roadblocks).
-      let vT = pv ? clamp(Math.max(0, pv.speed) + clamp((dist - gapWant) * 0.22, -3, 16) + this.skill(v), 12, cap) : clamp(g.playerSpeed + clamp((dist - 18) * 0.18, 0, 5), 7, 12.5);
-      if (!pv && dist < 30) vT = Math.min(vT, dist * 0.55 + 2.5);
-      const vDrive = this.legacy ? cap : vT;   // legacy = the pre-stabilisation bang-bang controller, kept only for A/B evidence (tools/chase-repeat.mjs LEGACY=1)
+      let vT = pv ? clamp(Math.max(0, pv.speed) + clamp((dist - gapWant) * 0.16, -4, 11) + this.skill(v), 12, cap) : clamp(g.playerSpeed + clamp((dist - 18) * 0.18, 0, 5), 7, 11);
+      if (!pv && dist < 30) vT = Math.min(vT, dist * 0.45 + 2); // arrive, don't run the player down
+      // brake for traffic / other cruisers / peds ahead (not the player's car: closing on it is the pursuit), wet-aware via cautionCap
+      const vDrive = this.legacy ? cap : Math.min(vT, cautionCap(g, v, cap, false, pv ?? null));   // legacy = the pre-stabilisation bang-bang controller, kept only for A/B evidence (tools/chase-repeat.mjs LEGACY=1)
       if (dist > 45) {
         dd.rerouteT -= dt;
         if (dd.rerouteT <= 0 || dd.path.length === 0) { dd.rerouteT = 1.3; setPath(v, tx, tz); }
@@ -172,12 +176,12 @@ export class PoliceManager {
         if (v.tag.fireT <= 0) {
           v.tag.fireT = rand(1.1, 1.8);
           g.tracer(v.x, 1.3, v.z, p.x + rand(-1.5, 1.5), 1.2, p.z + rand(-1.5, 1.5), 0xff9060);
-          g.audio.shot('pistol', d);
+          g.audio.shotFrom('pistol', v.x, v.z); void d;
           if (Math.random() < 0.25) g.hurtPlayer(3, v.x, v.z);
         }
       }
     }
-    g.audio.siren(sirenNear, Math.max(0, 1 - sirenD / 140));
+    g.audio.siren(sirenNear, Math.max(0, 1 - sirenD / 140), sirenNear ? g.audio.panFor(sirenX, sirenZ) : 0);
 
     // --- cop actors tidy-up
     if (stars === 0 && this.zeroT > 4) for (const a of cops) g.removeActor(a);

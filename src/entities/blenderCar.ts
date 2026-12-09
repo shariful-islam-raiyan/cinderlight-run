@@ -23,7 +23,7 @@ export function prepareBlenderCar(scene: THREE.Object3D) {
     const mat = m.material as THREE.MeshStandardMaterial;
     m.castShadow = !NO_SHADOW.has(mat.name) && !/_L1$/.test(m.parent?.name ?? '') ; m.receiveShadow = true;
     if (mat.name !== 'Glass') mat.side = THREE.FrontSide;
-    if ((mat as THREE.MeshStandardMaterial).isMeshStandardMaterial) mat.envMapIntensity = 1.0;
+    if ((mat as THREE.MeshStandardMaterial).isMeshStandardMaterial) mat.envMapIntensity = 1.25;
   });
 }
 

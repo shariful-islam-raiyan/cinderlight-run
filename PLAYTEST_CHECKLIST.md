@@ -69,7 +69,7 @@ FPS table, PC specs, screenshots, list of bugs/feel notes with mission id.
 Automated gates passed (see `GLITCH_REPORT.md`), but none of this is confirmed without a person on a real GPU:
 
 1. **Frame rate per preset** (Show FPS, write min / typical + GPU model). v5 worst counts over 6 camera views: Low 210 calls / 202k tris, **Medium 476 / 387k** (typical about 380 / 300k), High 587 / 509k, Ultra 1466 / 1.05M. Medium's call margin to the 500 budget is thin and I did not measure a 4-star chase in rain, so look at exactly those worst places (dense downtown at night in rain, a 4-star chase, Pier Nine). If Medium is below 60 FPS on your GPU, tell me the GPU and I will lower prop density / draw distance.
-2. **Faces**: stand close to Kade and to NPCs, play a mission with dialogue. Does the blink look natural (not too fast / too frequent)? Is the jaw motion while talking too big or too small? Do the eyes ever look wall-eyed or the brows float? (Faces are stylised, not photoreal.)
+2. **Faces**: stand close to Ryan and to NPCs, play a mission with dialogue. Does the blink look natural (not too fast / too frequent)? Is the jaw motion while talking too big or too small? Do the eyes ever look wall-eyed or the brows float? (Faces are stylised, not photoreal.)
 3. **Hands / fingers**: running (loose fist), pistol and SMG (grip + support hand), driving (wheel grip). Any finger poking through the gun or the wheel?
 4. **NPC outfits**: walk through Pier Nine (beach outfits), the docks / Halberd / Skyhook (more hi-vis workers), downtown. Do the variants look distinct, any clipping of shorts / tank tops / hard hats, any outfit that looks wrong on a build (slim / broad)?
 5. **All 7 cars** (sports, sedan, police, coupe, van, truck, armored): wheels inside the arches at speed and while steering, doors open / close, hands on the wheel in the van / truck / armored, wheel rotation speed vs ground speed (v5 uses the scaled rolling radius), interior visible through the glass.
@@ -84,4 +84,4 @@ Automated gates passed (see `GLITCH_REPORT.md`), but none of this is confirmed w
 1. **On foot vs police**: get 1-2 stars, sprint away in a straight line and around corners. You should open distance; standing still next to an officer should still get you busted.
 2. **Car speed**: carjack a moving traffic sedan and floor it - it should pass 100 km/h easily now (sports car ~200 km/h). Compare acceleration feel.
 3. **Opening sound**: open the game at night - the menu should be a quiet pad with no high chirp. Crickets should only be faint outdoors at night.
-4. **Face**: look at Kade close-up (front and three-quarter) - eyes less bulging, no black sideburn ovals, thinner brows. Still stylised; say what still looks wrong.
+4. **Face**: look at Ryan close-up (front and three-quarter) - eyes less bulging, no black sideburn ovals, thinner brows. Still stylised; say what still looks wrong.

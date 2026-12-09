@@ -52,8 +52,8 @@ export function driveToward(v: Vehicle, tx: number, tz: number, cap: number, dt:
   }
   const want = Math.atan2(dx, dz);
   const err = angleDiff(v.heading, want);
-  v.ctrl.steer = clamp(err * 2.4, -1, 1);
-  let c = cap * (1 - Math.min(0.62, Math.abs(err) * 0.5));
+  v.ctrl.steer = clamp(err * 2.4 / (1 + Math.abs(v.fs) * 0.035), -1, 1); // gentler steering demand at speed (no full-lock flicks at 20 m/s)
+  let c = cap * (1 - Math.min(0.75, Math.abs(err) * (0.5 + Math.abs(v.fs) * 0.012))); // slow more for a corner the faster you arrive
   if (arrive && dist < 18) c = Math.min(c, dist * 1.2 + 2);
   if (v.tag?.smooth) {
     // Pursuit-grade speed control (police): the TARGET speed is slew-limited and the throttle is proportional, so a cruiser never flips between "full throttle" and
@@ -68,10 +68,11 @@ export function driveToward(v: Vehicle, tx: number, tz: number, cap: number, dt:
     else if (e > -3.5) v.ctrl.throttle = 0;
     else v.ctrl.throttle = -clamp((-e - 3.5) / 8, 0.25, 0.8);
   } else {
+    // proportional pedal (traffic/mission cars): full throttle only well below target, firm brake only well above it,
+    // light cruise throttle near it - replaces the bang-bang 1 / 0.25 / -0.6 steps that made queues surge and slam
     if (Math.abs(err) > 2.3 && dist < 24) { v.ctrl.throttle = -0.9; v.ctrl.steer = -v.ctrl.steer; }
-    else if (v.fs < c - 1) v.ctrl.throttle = 1;
-    else if (v.fs > c + 4) v.ctrl.throttle = -0.6;
-    else v.ctrl.throttle = 0.25;
+    else if (c < 0.8) { v.ctrl.throttle = v.fs > 0.4 ? -0.8 : 0; } // braking profile says stop (queue/ped/light): hold, never creep into it on cruise throttle
+    else { const e = c - v.fs; v.ctrl.throttle = e > 0.3 ? clamp(0.18 + e * 0.22, 0.18, 1) : e > -1.2 ? 0.08 : clamp(e * 0.16, -0.85, -0.15); }
   }
   v.ctrl.hand = false;
   // progress-based stuck detection (smooth/pursuit cars): a cruiser that creeps at 1-2 m/s against a wreck / kerb never trips the "speed < 1.2" test below, so measure displacement instead
@@ -93,26 +94,35 @@ export function followPath(v: Vehicle, cap: number, dt: number, arrive = true): 
 }
 /** Speed governor for scripted cars that are not part of the ambient traffic flow (escort / ally cars): keep a braking gap behind the car in front and stop for red lights,
  *  so a mission car no longer plows through queues at 28 m/s and dies from collisions. Returns the allowed speed (<= cap). */
-export function cautionCap(g: Game, v: Vehicle, cap: number, obeyLights = true): number {
+export function cautionCap(g: Game, v: Vehicle, cap: number, obeyLights = true, skip: Vehicle | null = null): number {
   const fx = Math.sin(v.heading), fz = Math.cos(v.heading); const fs = Math.max(0, v.fs);
+  const wetK = 1 - 0.35 * g.weather.wet; // braking profiles lengthen on wet roads
   for (const o of g.vehicles) {
-    if (o === v || o.destroyed) continue;
+    if (o === v || o === skip || o.destroyed) continue;
     const ox = o.x - v.x, oz = o.z - v.z; if (ox > 70 || ox < -70 || oz > 70 || oz < -70) continue;
     const fd = ox * fx + oz * fz, ld = Math.abs(ox * -fz + oz * fx);
     if (fd > 0 && fd < 70 && ld < 2.7) {
-      const gap = fd - (v.length + o.length) / 2 - 2.5; const ahead = Math.max(0, o.fs * (o.heading === v.heading ? 1 : Math.cos(o.heading - v.heading)));
-      cap = Math.min(cap, Math.sqrt(2 * 4.2 * Math.max(0, gap)) + ahead);
+      const gap = fd - (v.length + o.length) / 2 - 2.5 - g.weather.wet * 2; const ahead = Math.max(0, o.fs * (o.heading === v.heading ? 1 : Math.cos(o.heading - v.heading)));
+      cap = Math.min(cap, Math.sqrt(2 * 3.2 * wetK * Math.max(0, gap)) + ahead); // 3.2 m/s^2 comfortable braking profile (2.1 wet)
     }
   }
+  // people in the lane (scripted cars used to plow through crossing peds / an on-foot player): same braking profile to a stop 2 m short
+  for (const a of g.actors) {
+    if (a.dead || a.vehicle) continue;
+    const ax = a.x - v.x, az = a.z - v.z; if (ax > 40 || ax < -40 || az > 40 || az < -40) continue;
+    const fd = ax * fx + az * fz, ld = Math.abs(ax * -fz + az * fx);
+    if (fd > 0 && fd < 40 && ld < 2.4) cap = Math.min(cap, Math.sqrt(2 * 3.4 * wetK * Math.max(0, fd - v.length / 2 - 2)));
+  }
+  if (!g.player.vehicle && !g.player.dead) { const ax = g.player.x - v.x, az = g.player.z - v.z; const fd = ax * fx + az * fz, ld = Math.abs(ax * -fz + az * fx); if (fd > 0 && fd < 40 && ld < 2.4) cap = Math.min(cap, Math.sqrt(2 * 3.4 * wetK * Math.max(0, fd - v.length / 2 - 2))); }
   if (obeyLights) {
     const alongX = Math.abs(fx) > 0.7; const dir = alongX ? Math.sign(fx) : Math.sign(fz); const pos = alongX ? v.x : v.z; const axis = alongX ? 0 : 1;
     const i = dir > 0 ? Math.ceil((pos + HALF) / BLOCK - 1e-6) : Math.floor((pos + HALF) / BLOCK + 1e-6);
     const gapC = dir > 0 ? lineCoord(i) - pos : pos - lineCoord(i);
     if (gapC > 0 && gapC < Math.max(70, fs * fs / 4.5 + 30)) {
-      const sig = signalFor(axis); const gap = gapC - 10.4; const brakeDist = fs * fs / (2 * 3.6) + 1.8;
+      const sig = signalFor(axis); const gap = gapC - 10.4; const brakeDist = fs * fs / (2 * 3.6 * wetK) + 1.8;
       const tg = (v.tag ||= {} as any);
       if (sig === 'g' || gap <= -1) tg.stopY = false;
-      if (gap > -1 && (sig === 'r' || (sig === 'y' && (gap > brakeDist || tg.stopY === true)))) { if (sig === 'y') tg.stopY = true; cap = Math.min(cap, Math.sqrt(Math.max(0, gap - 0.7) * 2 * 2.8)); if (gap < 1.2 && fs < 1.6) cap = 0; }
+      if (gap > -1 && (sig === 'r' || (sig === 'y' && (gap > brakeDist || tg.stopY === true)))) { if (sig === 'y') tg.stopY = true; cap = Math.min(cap, Math.sqrt(Math.max(0, gap - 0.7) * 2 * 2.8 * wetK)); if (gap < 1.2 && fs < 1.6) cap = 0; }
     }
   }
   return cap;
@@ -148,7 +158,8 @@ export class TrafficManager {
     for (const v of g.vehicles) if (Math.hypot(v.x - px, v.z - pz) < 9) return;
     const kinds: CarKind[] = ['sedan', 'sedan', 'coupe', 'van', 'truck', 'sports', 'sedan', 'coupe'];
     const v = g.spawnVehicle(pick(kinds), pick(CAR_COLORS), px, pz, heading, 'civ');
-    v.tag = { drive: null, tix: ix + dx, tiz: iz + dz, dx, dz, cap: rand(13, 22), civ: true };
+    const cruise = v.kind === 'truck' ? rand(8.5, 10.5) : v.kind === 'van' ? rand(9.5, 12) : v.kind === 'sports' ? rand(12, 15) : rand(10.5, 14); // city cruise 31-54 km/h by kind (was 47-79 for everything)
+    v.tag = { drive: null, tix: ix + dx, tiz: iz + dz, dx, dz, cap: cruise, civ: true };
     this.cars.push(v);
   }
   update(dt: number) {
@@ -166,18 +177,25 @@ export class TrafficManager {
       if (dp > 150) { /* far: still simulate cheaply */ }
       // obstacle check
       const fx = Math.sin(v.heading), fz = Math.cos(v.heading);
-      let block = false, nearest = 99;
+      let block = false, nearest = 99, followCap = 99;
       for (const o of g.vehicles) {
         if (o === v) continue;
-        const ox = o.x - v.x, oz = o.z - v.z; if (ox > 30 || ox < -30 || oz > 30 || oz < -30) continue;
+        const ox = o.x - v.x, oz = o.z - v.z; if (ox > 42 || ox < -42 || oz > 42 || oz < -42) continue;
         const fd = ox * fx + oz * fz, ld = Math.abs(ox * -fz + oz * fx);
-        if (fd > 0 && fd < 6 + Math.max(0, v.fs) * 0.55 && ld < 2.7) { block = true; nearest = Math.min(nearest, fd); }
+        if (fd > 0 && fd < 42 && ld < 2.7) {
+          // car-following: keep ~2.2 m + 0.55 s headway; allowed speed follows a 3 m/s^2 braking profile to that gap,
+          // so traffic eases up behind a queue instead of binary full-brake at a fixed trigger distance
+          const gap = fd - (v.length + o.length) / 2;
+          const aheadV = Math.max(0, o.fs * Math.cos(o.heading - v.heading));
+          followCap = Math.min(followCap, aheadV + Math.sqrt(2 * 3 * (1 - 0.35 * g.weather.wet) * Math.max(0, gap - 2.2 - g.weather.wet * 1.8 - Math.max(0, v.fs) * (0.25 + 0.2 * g.weather.wet))));
+          if (gap < 1.6) { block = true; nearest = Math.min(nearest, fd); }
+        }
       }
       const px = g.player.x - v.x, pz = g.player.z - v.z; // pedestrians-on-road avoidance for player on foot
-      if (!g.player.vehicle) { const fd = px * fx + pz * fz, ld = Math.abs(px * -fz + pz * fx); if (fd > 0 && fd < 9 && ld < 2.2) { block = true; nearest = Math.min(nearest, fd); } }
+      if (!g.player.vehicle) { const fd = px * fx + pz * fz, ld = Math.abs(px * -fz + pz * fx); if (fd > 0 && fd < 26 && ld < 2.2) { followCap = Math.min(followCap, Math.sqrt(2 * 3.4 * (1 - 0.35 * g.weather.wet) * Math.max(0, fd - v.length / 2 - 2))); if (fd < v.length / 2 + 1.6) { block = true; nearest = Math.min(nearest, fd); } } }
       const rxn = -Math.cos(v.heading), rzn = Math.sin(v.heading);
       const tx = lineCoord(t.tix) + rxn * 3.6, tz = lineCoord(t.tiz) + rzn * 3.6;
-      let cap = block ? 0 : t.cap;
+      let cap = block ? 0 : Math.min(t.cap, followCap);
       // --- traffic lights: stop at the line on red / late amber, slow near junctions, never stop inside the junction box
       let holdAtLine = false;
       {
@@ -201,17 +219,22 @@ export class TrafficManager {
               if (ex > 6 && ex < 26 && el < 6) { holdAtLine = true; cap = Math.min(cap, Math.sqrt(Math.max(0, gap) * 2 * 3.2)); break; }
             }
           }
-          if (!holdAtLine && gapC < 28) cap = Math.min(cap, 12);
+          if (!holdAtLine && gapC < 28) cap = Math.min(cap, 8.5); // junction approach ~31 km/h
         }
       }
-      // pedestrians crossing in front of the car
+      // pedestrians crossing in front of the car: braking profile to a stop 2 m short (was binary cap=0 at a fixed
+      // trigger = full-brake jolt, and at cruise speed the trigger was inside the real stopping distance)
       if (!block) for (const a of g.actors) {
-        if (a.dead || a === g.player) continue;
-        const ax = a.x - v.x, az = a.z - v.z; if (ax > 14 || ax < -14 || az > 14 || az < -14) continue;
+        if (a.dead || a === g.player || a.vehicle) continue;
+        const ax = a.x - v.x, az = a.z - v.z; if (ax > 30 || ax < -30 || az > 30 || az < -30) continue;
         const fd = ax * fx + az * fz, ld = Math.abs(ax * -fz + az * fx);
-        if (fd > 0 && fd < 8 + Math.max(0, v.fs) * 0.4 && ld < 2.6) { block = true; nearest = Math.min(nearest, fd); cap = 0; }
+        if (fd > 0 && fd < 30 && ld < 2.6) { cap = Math.min(cap, Math.sqrt(2 * 3.4 * (1 - 0.35 * g.weather.wet) * Math.max(0, fd - v.length / 2 - 2))); if (fd < v.length / 2 + 1.6) { block = true; nearest = Math.min(nearest, fd); } }
       }
       const dist = driveToward(v, tx, tz, cap, dt);
+      if (!block && cap < t.cap) { // over any braking profile (queue / ped / light): brake proportionally, don't coast into it
+        if (v.fs > cap + 0.8) v.ctrl.throttle = Math.min(v.ctrl.throttle, v.fs > cap + 3 ? -0.9 : -0.5);
+        else if (v.fs > cap) v.ctrl.throttle = Math.min(v.ctrl.throttle, 0);
+      }
       if (holdAtLine && !block && cap < 30) { // braking for a light: never accelerate above the stopping profile, brake firmly when over it
         if (v.fs > cap + 0.8) v.ctrl.throttle = Math.min(v.ctrl.throttle, v.fs > cap + 3 ? -0.9 : -0.5);
         else if (v.fs > cap) v.ctrl.throttle = Math.min(v.ctrl.throttle, 0);
@@ -279,8 +302,9 @@ export class PedManager {
       if (a.fleeT > 0) {
         a.fleeT -= dt;
         let dx = a.x - (t.thr?.x ?? p.x), dz = a.z - (t.thr?.z ?? p.z); const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
-        const sp = 5.2;
-        a.moveBy(dx * sp * dt, dz * sp * dt, g.city); a.yaw = Math.atan2(dx, dz); a.animate(dt, sp);
+        const sp = 5.2; // panicked run ~19 km/h, reached with human acceleration, turning at <=5 rad/s
+        const actual = a.moveVel(dx, dz, sp, dt, g.city, 10);
+        a.yaw += clamp(angleDiff(a.yaw, Math.atan2(dx, dz)), -5 * dt, 5 * dt); a.animate(dt, actual);
         if (a.fleeT <= 0) { // re-attach to nearest corner
           t.cx = clamp(Math.round((a.x + HALF) / BLOCK), 0, NBLOCKS); t.cz = clamp(Math.round((a.z + HALF) / BLOCK), 0, NBLOCKS);
           t.sx = a.x >= lineCoord(t.cx) ? 1 : -1; t.sz = a.z >= lineCoord(t.cz) ? 1 : -1; t.px = -9; t.pz = -9; t.psx = 0; t.psz = 0;
@@ -291,7 +315,7 @@ export class PedManager {
       let scared = false;
       for (const v of g.vehicles) {
         if (v.destroyed || v.speed < 9) continue; const vx = a.x - v.x, vz = a.z - v.z; if (vx > 11 || vx < -11 || vz > 11 || vz < -11) continue;
-        const fd = vx * Math.sin(v.heading) + vz * Math.cos(v.heading); if (fd > 0 && fd < 11 && Math.abs(vx * Math.cos(v.heading) - vz * Math.sin(v.heading)) < 3.4) { a.fleeT = 2.5; t.thr = { x: v.x, z: v.z }; scared = true; break; }
+        const fd = vx * Math.sin(v.heading) + vz * Math.cos(v.heading); const lat = vx * Math.cos(v.heading) - vz * Math.sin(v.heading); if (fd > 0 && fd < 11 && Math.abs(lat) < 3.4) { a.fleeT = 2.5; const sgn = lat >= 0 ? 1 : -1; t.thr = { x: v.x - Math.sin(v.heading) * 2 - Math.cos(v.heading) * sgn * 5, z: v.z - Math.cos(v.heading) * 2 + Math.sin(v.heading) * sgn * 5 }; scared = true; break; } // threat point offset so fleeing runs sideways out of the lane, not along it ahead of the car
       }
       if (scared) continue;
       const c = corner(t.cx, t.cz, t.sx, t.sz);
@@ -305,10 +329,18 @@ export class PedManager {
       }
       a.lookTarget = dp < 7 && dp > 1.5 ? { x: p.x, z: p.z } : null;
       dx /= d; dz /= d;
-      const sp = a.walkSpeed;
-      a.moveBy(dx * sp * dt, dz * sp * dt, g.city);
-      const target = Math.atan2(dx, dz); a.yaw += angleDiff(a.yaw, target) * Math.min(1, dt * 8);
-      a.animate(dt, sp);
+      // separation: peds used to walk through each other, through the player, and through parked/slow cars.
+      // Blend a repulsion direction into the walk heading (moveVel normalises, so this steers, never speeds up).
+      { let sx = 0, sz = 0;
+        for (const o of this.peds) { if (o === a || o.dead) continue; const ox = a.x - o.x, oz = a.z - o.z; const d2 = ox * ox + oz * oz; if (d2 > 0.9 || d2 < 1e-6) continue; const od = Math.sqrt(d2), w = (0.95 - od) / 0.95; sx += ox / od * w; sz += oz / od * w; }
+        if (dp < 1.3 && dp > 1e-4 && !p.vehicle) { const w = (1.3 - dp) / 1.3 * 1.4; sx += (a.x - p.x) / dp * w; sz += (a.z - p.z) / dp * w; }
+        for (const v of g.vehicles) { if (v.destroyed || v.speed > 9) continue; const vx = a.x - v.x, vz = a.z - v.z; if (vx > 6 || vx < -6 || vz > 6 || vz < -6) continue; const fx2 = Math.sin(v.heading), fz2 = Math.cos(v.heading); const lz = vx * fx2 + vz * fz2, lx = vx * fz2 - vz * fx2; if (Math.abs(lz) < v.length / 2 + 0.7 && Math.abs(lx) < v.width / 2 + 0.7) { const sgn = lx >= 0 ? 1 : -1; sx += fz2 * sgn * 2.2; sz += -fx2 * sgn * 2.2; } }
+        if (sx || sz) { dx += sx * 1.6; dz += sz * 1.6; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; }
+      }
+      const sp = a.walkSpeed; // 1.2-1.9 m/s stroll, eased starts/stops at corners
+      const actual = a.moveVel(dx, dz, sp, dt, g.city, 6);
+      const target = Math.atan2(dx, dz); a.yaw += clamp(angleDiff(a.yaw, target), -4.5 * dt, 4.5 * dt);
+      a.animate(dt, actual);
     }
   }
 }
@@ -320,7 +352,7 @@ export function spawnEnemy(g: Game, look: keyof typeof ENEMY_LOOK, x: number, z:
   const vs = VAR[look as string]; const vis = team === 'police' || !vs ? look : vs[(visRand() * vs.length) | 0];
   const a = g.spawnActor(team === 'police' ? 'cop' : 'enemy', team, ENEMY_LOOK[vis], x, z, hp, look);
   a.setWeapon(weapon); a.tag = { goal: null as Pt | null, role: look, melee: false };
-  a.fireCd = rand(0.5, 1.5); a.strafe = Math.random() < 0.5 ? 1 : -1;
+  a.fireCd = rand(0.9, 1.8); // readable reaction window before the first shot a.strafe = Math.random() < 0.5 ? 1 : -1;
   return a;
 }
 
@@ -340,20 +372,24 @@ export function updateGunman(g: Game, a: Actor, dt: number) {
   }
   const playerDead = g.state !== 'playing' || p.dead;
   if (a.aggro && !playerDead) {
-    const yawT = Math.atan2(dx, dz); a.yaw += angleDiff(a.yaw, yawT) * Math.min(1, dt * 10);
+    const yawT = Math.atan2(dx, dz); a.yaw += clamp(angleDiff(a.yaw, yawT), -6 * dt, 6 * dt); // tracking capped at 6 rad/s: no instant turn-and-hit
     if (tag.goal && d > 36) {
       const gx = tag.goal.x - a.x, gz = tag.goal.z - a.z; const gd = Math.hypot(gx, gz);
-      if (gd > 14) { speed = 3.6; const blockedMove = a.moveBy((gx / gd) * speed * dt, (gz / gd) * speed * dt, g.city); if (blockedMove) a.moveBy((gz / gd) * speed * dt, (-gx / gd) * speed * dt, g.city); a.yaw = Math.atan2(gx, gz); a.state = 'advance'; }
+      if (gd > 14) { speed = a.moveVel(gx, gz, 3.6, dt, g.city, 8); a.yaw += clamp(angleDiff(a.yaw, Math.atan2(gx, gz)), -6 * dt, 6 * dt); a.state = 'advance'; }
       else { a.state = 'attack'; }
     } else if (isCop && g.stars <= 1) {
       // bust-type cop: short burst, then fatigue - a sprinting player (7-8.6 m/s) always opens distance
       (tag as any).chaseT = ((tag as any).chaseT || 0) + dt;
-      if (d > 1.8) { speed = (tag as any).chaseT < 7 ? 5.8 : 4.2; a.moveBy((dx / d) * speed * dt, (dz / d) * speed * dt, g.city); }
+      if (d > 1.8) { speed = a.moveVel(dx, dz, (tag as any).chaseT < 7 ? 5.8 : 4.2, dt, g.city, 9); } else speed = a.moveVel(0, 0, 0, dt, g.city, 10);
       a.state = 'chase';
     } else {
-      if (d > 24 || a.blocked) { speed = 3.8; const bm = a.moveBy((dx / d) * speed * dt, (dz / d) * speed * dt, g.city); if (bm) { a.moveBy((dz / d) * speed * dt, (-dx / d) * speed * dt, g.city); } a.state = 'advance'; }
-      else if (d < 7) { speed = 2; a.moveBy((-dx / d) * speed * dt, (-dz / d) * speed * dt, g.city); a.state = 'retreat'; }
-      else { speed = 2.2; a.stateT -= dt; if (a.stateT <= 0) { a.strafe = -a.strafe; a.stateT = rand(1, 2.4); } a.moveBy((dz / d) * a.strafe * speed * dt, (-dx / d) * a.strafe * speed * dt, g.city); a.state = 'strafe'; }
+      if (d > 24 || a.blocked) { speed = a.moveVel(dx, dz, 3.8, dt, g.city, 8); a.state = 'advance'; }
+      else if (d < 7) { speed = a.moveVel(-dx, -dz, 2, dt, g.city, 8); a.state = 'retreat'; }
+      else { a.stateT -= dt; if (a.stateT <= 0) { a.strafe = -a.strafe; a.stateT = rand(1, 2.4); } speed = a.moveVel(dz * a.strafe, -dx * a.strafe, 2.2, dt, g.city, 7); a.state = 'strafe'; }
+      // melee shove at arm's length (telegraphed 0.14 s windup, 1.3 s cooldown) instead of point-blank gunfire
+      (tag as any).meleeCd = ((tag as any).meleeCd || 0) - dt;
+      if ((tag as any).meleeHit !== undefined) { (tag as any).meleeHit -= dt; if ((tag as any).meleeHit < 0) { (tag as any).meleeHit = undefined; if (d < 2.2 && !p.vehicle) g.hurtPlayer(6, a.x, a.z); } }
+      else if (d < 1.9 && (tag as any).meleeCd <= 0 && !p.vehicle) { (tag as any).meleeCd = 1.3; (tag as any).meleeHit = 0.14; a.meleeT = 0; a.meleeSide = -a.meleeSide; }
       // shooting
       a.fireCd -= dt;
       const canShoot = !a.blocked && d < 42 && (!isCop || g.stars >= 2) && !(tag.goal && a.state === 'attack' && false);
@@ -365,10 +401,12 @@ export function updateGunman(g: Game, a: Actor, dt: number) {
         const hit = Math.random() < hitChance;
         const ex = p.x + (hit ? 0 : rand(-1.5, 1.5)), ez = p.z + (hit ? 0 : rand(-1.5, 1.5));
         g.tracer(mx, 1.3, mz, ex, 1.2 + (p.vehicle ? 0 : 0), ez, 0xffb070);
-        g.audio.shot('pistol', d);
+        g.audio.shotFrom('pistol', a.x, a.z); void d;
         if (hit) g.hurtPlayer(tag.role === 'trooper' ? 7 : isCop ? 4 : 5, a.x, a.z);
       }
     }
   }
+  // separation: gunmen converging on the same range ring used to stack inside each other
+  for (const o of g.actors) { if (o === a || o.dead || (o.kind !== 'enemy' && o.kind !== 'cop' && o.kind !== 'npc')) continue; const ox = a.x - o.x, oz = a.z - o.z; const d2 = ox * ox + oz * oz; if (d2 > 1.2 || d2 < 1e-6) continue; const od = Math.sqrt(d2); a.moveBy(ox / od * (1.1 - od) * 0.5 * Math.min(1, dt * 6), oz / od * (1.1 - od) * 0.5 * Math.min(1, dt * 6), g.city); }
   a.animate(dt, speed, true);
 }

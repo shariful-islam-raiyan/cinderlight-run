@@ -110,7 +110,7 @@ export function makeGrass(size = 256): PBRSet {
 export function makeSand(size = 256): PBRSet {
   const rng = mulberry32(9); const n1 = tNoise(size, 24, 6); const h = new Float32Array(size * size);
   for (let i = 0; i < h.length; i++) h[i] = n1[i] * 0.5 + rng() * 0.5;
-  const map = albedoTex(toCanvas(size, (i) => { const v = 0.8 + n1[i] * 0.3 + rng() * 0.1; return [214 * v, 190 * v, 150 * v]; }));
+  const map = albedoTex(toCanvas(size, (i) => { const v = 0.8 + n1[i] * 0.3 + rng() * 0.1; return [198 * v, 182 * v, 154 * v]; }));
   return { map, normalMap: normalFromHeight(h, size, 1.2) };
 }
 export function makeWaterNormal(size = 256) {
@@ -198,7 +198,7 @@ export function patchFacade(mat: THREE.MeshStandardMaterial, sh: Shared) {
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying vec3 vWPos; varying vec3 vONormal; varying float vStyle; uniform float uNight, uWet;\n${GLSL_NOISE}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        float fMask = 0.0, fLit = 0.0, fFrame = 0.0, fStore = 0.0, fLedge = 0.0, fAwn = 0.0, fCurt = 1.0, fInt = 1.0, fDepth = 0.0; vec3 fWin = vec3(1.0); float fRefl = 0.0;
+        float fMask = 0.0, fLit = 0.0, fBlind = 0.0, fRoom = 1.0, fFrame = 0.0, fStore = 0.0, fLedge = 0.0, fAwn = 0.0, fCurt = 1.0, fInt = 1.0, fDepth = 0.0; vec3 fWin = vec3(1.0); float fRefl = 0.0;
         vec3 an = abs(vONormal);
         if (an.y < 0.5) {
           float u = an.x > 0.5 ? vWPos.z : vWPos.x; float y = vWPos.y;
@@ -245,6 +245,9 @@ export function patchFacade(mat: THREE.MeshStandardMaterial, sh: Shared) {
             float h2 = fract(hs * 7.13);
             fLit = step(sty == 1.0 ? 0.5 : 0.55, hs); fWin = h2 < 0.68 ? vec3(1.0, 0.8, 0.5) : (h2 < 0.88 ? vec3(0.55, 0.85, 1.0) : vec3(0.85, 0.55, 0.95));
             fCurt = 0.45 + 0.55 * h21(id * 1.7 + seedB + 3.0);
+            float blindH = h21(id * 2.9 + seedB + 7.0);
+            fBlind = step(fy, 0.22 + blindH * 0.55) * step(0.45, blindH) * (0.55 + 0.45 * step(0.5, fract(fy * 26.0)));
+            fRoom = 0.55 + 0.45 * step(0.42, fract(fx * 2.0 + h21(id + 4.0))) + 0.25 * step(0.78, fy);
             if (sty == 2.0) { // brick courses + pier tint
               float brow = floor(y / 0.22); float bcol = floor(u / 0.5 + 0.5 * mod(brow, 2.0));
               float br = 0.88 + 0.2 * h21(vec2(bcol, brow)); float mortar = step(fract(y / 0.22), 0.09) + step(fract(u / 0.5 + 0.5 * mod(brow, 2.0)), 0.05);
@@ -257,9 +260,10 @@ export function patchFacade(mat: THREE.MeshStandardMaterial, sh: Shared) {
           // vertical streaks of grime under ledges
           diffuseColor.rgb *= 1.0 - 0.14 * smoothstep(0.55, 0.9, vnz(vec2(u * 3.1, y * 0.05) + seedB)) * (1.0 - fMask);
           diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.22, clamp(fLedge, 0.0, 1.0));
-          vec3 awnC = vec3(0.65, 0.08, 0.08); float ah = h21(vec2(bid * 0.37, seedB)); awnC = ah < 0.25 ? vec3(0.1, 0.35, 0.55) : (ah < 0.5 ? vec3(0.75, 0.55, 0.1) : (ah < 0.75 ? vec3(0.12, 0.45, 0.28) : awnC));
+          vec3 awnC = vec3(0.42, 0.16, 0.14); float ah = h21(vec2(bid * 0.37, seedB)); awnC = ah < 0.25 ? vec3(0.16, 0.3, 0.42) : (ah < 0.5 ? vec3(0.52, 0.42, 0.2) : (ah < 0.75 ? vec3(0.2, 0.38, 0.28) : awnC));
           diffuseColor.rgb = mix(diffuseColor.rgb, awnC * (0.8 + 0.2 * step(0.5, fract(u * 1.6))), fAwn);
-          vec3 glassC = sty == 1.0 ? vec3(0.03, 0.06, 0.1) : vec3(0.02, 0.03, 0.045);
+          vec3 glassC = (sty == 1.0 ? vec3(0.035, 0.07, 0.115) : vec3(0.025, 0.04, 0.06)) * fRoom;
+          glassC = mix(glassC, vec3(0.32, 0.3, 0.27), fBlind * 0.75); // blinds/curtains read in daylight, not just lit windows
           diffuseColor.rgb = mix(diffuseColor.rgb, glassC, fMask * 0.93);
           diffuseColor.rgb *= 1.0 - 0.5 * fDepth; // window reveal: shadowed inner edge gives the opening depth
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.025), clamp(fFrame, 0.0, 1.0));
@@ -272,9 +276,9 @@ export function patchFacade(mat: THREE.MeshStandardMaterial, sh: Shared) {
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
         metalnessFactor = mix(0.02, 0.85, clamp(fMask, 0.0, 1.0)); metalnessFactor = mix(metalnessFactor, 0.6, clamp(fFrame, 0.0, 1.0));`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        totalEmissiveRadiance += fWin * fMask * fLit * fCurt * fInt * (1.0 - 0.55 * fDepth) * (uNight * 0.78 + 0.02) * (fStore > 0.5 ? 0.5 : 1.0);`);
+        totalEmissiveRadiance += fWin * fMask * fLit * fCurt * fInt * fRoom * (1.0 - fBlind * 0.65) * (1.0 - 0.55 * fDepth) * (uNight * 0.78 + 0.02) * (fStore > 0.5 ? 0.5 : 1.0);`);
   };
-  mat.customProgramCacheKey = () => 'facade-v4';
+  mat.customProgramCacheKey = () => 'facade-v5-realism';
 }
 
 /** Water: two scrolling normal layers + deep/shallow colour fade towards the shore. */
@@ -283,15 +287,19 @@ export function patchWater(mat: THREE.MeshStandardMaterial, sh: Shared) {
     s.uniforms.uTime = sh.time; s.uniforms.uWet = sh.wet;
     s.vertexShader = s.vertexShader.replace('#include <common>', VERT_WPOS_PARS).replace('#include <begin_vertex>', VERT_WPOS);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vWPos; varying vec3 vONormal; uniform float uTime, uWet;')
+      .replace('#include <common>', `#include <common>\nvarying vec3 vWPos; varying vec3 vONormal; uniform float uTime, uWet;\n${GLSL_NOISE}`)
       .replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replace(
         'texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0',
         '(texture2D( normalMap, vNormalMapUv + vec2(uTime*0.012, uTime*0.007) ).xyz + texture2D( normalMap, vNormalMapUv*2.3 - vec2(uTime*0.01, -uTime*0.016) ).xyz - 1.0)'))
       .replace('#include <color_fragment>', `#include <color_fragment>
-        float shore = smoothstep(0.0, 140.0, vWPos.z - 700.0);
-        diffuseColor.rgb = mix(vec3(0.04, 0.32, 0.36), vec3(0.01, 0.07, 0.15), shore);`);
+        float shoreD = max(abs(vWPos.x), abs(vWPos.z));
+        float shore = smoothstep(700.0, 1150.0, shoreD);
+        diffuseColor.rgb = mix(vec3(0.045, 0.34, 0.37), vec3(0.008, 0.06, 0.15), shore);
+        float foamN = vnz(vWPos.xz * 0.55 + vec2(uTime * 0.35, -uTime * 0.22)) * 0.6 + vnz(vWPos.xz * 1.7 - vec2(uTime * 0.5, 0.0)) * 0.4;
+        float foam = smoothstep(0.62, 0.85, foamN) * (1.0 - smoothstep(655.0, 760.0, shoreD)) * smoothstep(620.0, 660.0, shoreD);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.85, 0.92, 0.94), clamp(foam, 0.0, 1.0) * 0.8);`)
   };
-  mat.customProgramCacheKey = () => 'water-v1';
+  mat.customProgramCacheKey = () => 'water-v3-foam';
 }
 
 // ------------------------------------------------------------------ signs / billboards (original fake brands)
@@ -341,3 +349,22 @@ export function blobMaterial() {
   return _blob;
 }
 export function blobGeometry() { const g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2); return g; }
+
+/** Foliage wind sway: height-weighted vertex bend, phase from instance/world position. Cheap, no extra draw calls. */
+export function patchFoliage(mat: THREE.MeshStandardMaterial, sh: Shared) {
+  mat.onBeforeCompile = (s) => {
+    s.uniforms.uTime = sh.time;
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nuniform float uTime;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        vec4 ipos = vec4(0.0);
+        #ifdef USE_INSTANCING
+        ipos = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+        #endif
+        float swayPh = ipos.x * 0.35 + ipos.z * 0.27;
+        float swayAmt = smoothstep(1.2, 6.0, position.y) * 0.055;
+        transformed.x += sin(uTime * 1.35 + swayPh + position.y * 0.55) * swayAmt;
+        transformed.z += cos(uTime * 1.02 + swayPh * 1.3 + position.y * 0.4) * swayAmt * 0.7;`);
+  };
+  mat.customProgramCacheKey = () => 'foliage-wind-v1';
+}

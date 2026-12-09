@@ -31,8 +31,9 @@ export function palmGeo() {
 }
 export function treeGeo() {
   const parts: THREE.BufferGeometry[] = [cyl(0.34, 0.2, 3.6, 6, 0, 0, 0, 0x4a3524, 0.2)];
-  const blobs: [number, number, number, number, number][] = [[0, 4.6, 0, 2.1, 0x1f7a48], [1.1, 3.9, 0.4, 1.4, 0x2a8a4a], [-1.0, 4.1, -0.5, 1.5, 0x196c40], [0.2, 5.7, -0.2, 1.3, 0x2c8f50]];
+  const blobs: [number, number, number, number, number][] = [[0, 4.6, 0, 2.1, 0x1f7a48], [1.1, 3.9, 0.4, 1.4, 0x2a8a4a], [-1.0, 4.1, -0.5, 1.5, 0x196c40], [0.2, 5.7, -0.2, 1.3, 0x2c8f50], [0.9, 5.2, -0.7, 1.0, 0x237a44], [-0.8, 5.4, 0.6, 0.95, 0x2e9455], [0.1, 3.6, 0.9, 1.05, 0x1c6e3e]];
   for (const [bx, by, bz, r, c] of blobs) { const g = new THREE.IcosahedronGeometry(r, 1); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = 1 + (Math.sin(p.getX(i) * 7 + p.getY(i) * 5) * 0.08); p.setXYZ(i, p.getX(i) * k, p.getY(i) * 0.85 * k, p.getZ(i) * k); } g.translate(bx, by, bz); parts.push(paint(g, c, 0.25)); }
+  for (let i=0;i<5;i++){ const a=i/5*Math.PI*2; const br=cyl(0.09,0.05,2.0,5,0,2.8,0,0x4a3524,0.2); br.translate(0,-2.8,0); br.rotateZ(0.65); br.rotateY(a); br.translate(0,3.4,0); parts.push(br); }
   return merge(parts);
 }
 export function umbrellaGeo() {
@@ -48,7 +49,7 @@ export function boatGeo() {
   const hull = new THREE.BoxGeometry(2.6, 1.0, 8); const p = hull.attributes.position;
   for (let i = 0; i < p.count; i++) { if (p.getZ(i) > 0) p.setX(i, p.getX(i) * (1 - (p.getZ(i) / 4) * 0.85)); }
   hull.translate(0, 0.5, 0); parts.push(paint(hull, 0xe8ecf2));
-  parts.push(box(2.7, 0.12, 6.6, 0, 1.0, -0.5, 0x2a4a7a)); parts.push(box(1.9, 1.1, 2.4, 0, 1.12, -1.2, 0xf4f6fa)); parts.push(box(1.7, 0.45, 2.1, 0, 1.55, -1.2, 0x1a2a3a)); parts.push(cyl(0.05, 0.05, 3.2, 6, 0, 2.2, -1.2, 0xcccccc));
+  parts.push(box(2.7, 0.12, 6.6, 0, 1.0, -0.5, 0x2a4a7a)); const cab=new THREE.SphereGeometry(1,14,10); cab.scale(0.95,0.62,1.25); cab.translate(0,1.55,-1.2); parts.push(paint(cab,0xf4f6fa)); parts.push(box(1.7, 0.45, 2.1, 0, 1.55, -1.2, 0x1a2a3a)); parts.push(cyl(0.05, 0.05, 3.2, 6, 0, 2.2, -1.2, 0xcccccc));
   return merge(parts);
 }
 export function rockGeo() {

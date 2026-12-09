@@ -1,5 +1,5 @@
 import { HALF, NLINES, Quality, ROAD_W, lineCoord, snapLine } from '../config';
-import { POIS, districtAt } from '../world/city';
+import { CIVIC, DISTRICT_NAMES, POIS, districtAt } from '../world/city';
 import { allMissions, chapters } from './missions';
 import { clearSave } from './storage';
 import type { Game, GState } from './game';
@@ -52,21 +52,35 @@ export class UI {
     this.open(`<div>
       <h1 class="title">CINDERLIGHT<br>RUN</h1><div class="tag">Every debt burns bright</div>
       <div class="stack" style="width:300px">
-        ${g.hasSave ? '<button id="b-cont" class="primary">Continue</button>' : ''}
+        ${g.hasSave ? `<button id="b-cont" class="primary">Continue as ${g.playerName}</button>` : ''}
         <button id="b-new" ${g.hasSave ? '' : 'class="primary"'}>New Game</button>
         <button id="b-ch">Chapter Select</button>
         <button id="b-set">Settings</button>
         <button id="b-ctl">Controls</button>
-      </div><p style="opacity:.55;margin-top:28px;font-size:12px">Original story. PC browser build. Click once in the game to capture the mouse.</p></div>`, true);
+      </div><p style="opacity:.55;margin-top:28px;font-size:12px">Original story. PC browser build. Click once in the game to capture the mouse.<br><span style="font-size:10px;opacity:.8">Models: "Just People" by Miguelangelo Rosario, "Smart Phone" by Ole Gunnar Isager, sports coupe by Mpgs Studios, "City map" by Pasha — CC-BY-4.0 via Sketchfab. Full credits in ASSETS.md.</span></p></div>`, true);
     this.on('#b-cont', () => g.continueGame());
-    this.on('#b-new', () => {
-      if (!g.hasSave) { g.startNewGame(); return; }
-      this.open(`<div class="card"><h2>Start a new game?</h2><p class="sub">This overwrites your current save.</p><div class="stack"><button id="y" class="primary">Yes, overwrite</button><button id="n">Cancel</button></div></div>`);
-      this.on('#y', () => { clearSave(); g.startNewGame(); }); this.on('#n', () => this.showMainMenu());
-    });
+    this.on('#b-new', () => this.showNameEntry());
     this.on('#b-ch', () => { this.backTo = 'menu'; this.showChapters(); });
     this.on('#b-set', () => { this.backTo = 'menu'; this.showSettings(); });
     this.on('#b-ctl', () => this.showControls());
+  }
+
+  /** New Game: the player names the hero (blank = Alex). Saved with the game; used in HUD,
+   *  dialogue, subtitles and mission text. Overwrites any existing save, like New Game always did. */
+  showNameEntry() {
+    const g = this.g;
+    this.open(`<div class="card" style="text-align:center;min-width:420px"><h2>Who are you?</h2>
+      <p class="sub">Name your hero. This is your story now.${g.hasSave ? '<br>Starting a new game overwrites your current save.' : ''}</p>
+      <input id="pname" type="text" maxlength="18" placeholder="Alex" autocomplete="off" spellcheck="false"
+        style="width:100%;box-sizing:border-box;padding:14px 16px;font-size:22px;text-align:center;border-radius:10px;border:2px solid rgba(53,240,255,.6);background:rgba(5,8,16,.85);color:#fff;outline:none;margin:10px 0 4px">
+      <p style="opacity:.55;font-size:12px;margin:4px 0 14px">Leave it blank to play as Alex.</p>
+      <div class="stack"><button id="b-start" class="primary">Start story</button><button id="b-back">Back</button></div></div>`);
+    const input = this.screen.querySelector('#pname') as HTMLInputElement;
+    input.focus();
+    const start = () => { clearSave(); g.startNewGame(input.value); };
+    this.on('#b-start', start);
+    input.addEventListener('keydown', (e) => { if (e.code === 'Enter') start(); e.stopPropagation(); });
+    this.on('#b-back', () => this.showMainMenu());
   }
 
   showControls() {
@@ -93,9 +107,9 @@ export class UI {
     const g = this.g; const c = chapters.find((q) => q.n === ch)!;
     const rows = c.missions.map((m) => {
       const done = g.save.completed.includes(m.id), ok = g.isUnlocked(m.id);
-      return `<div class="mrow"><b>${m.id}</b><div><div>${m.title}</div><small style="opacity:.7">${m.objective}</small></div><span class="st ${done ? 'done' : ok ? '' : 'lock'}">${done ? 'COMPLETED' : ok ? 'AVAILABLE' : 'LOCKED'}</span><button data-m="${m.id}" ${ok ? '' : 'disabled'}>${done ? 'Replay' : 'Play'}</button></div>`;
+      return `<div class="mrow"><b>${m.id}</b><div><div>${m.title}</div><small style="opacity:.7">${g.nameText(m.objective)}</small></div><span class="st ${done ? 'done' : ok ? '' : 'lock'}">${done ? 'COMPLETED' : ok ? 'AVAILABLE' : 'LOCKED'}</span><button data-m="${m.id}" ${ok ? '' : 'disabled'}>${done ? 'Replay' : 'Play'}</button></div>`;
     }).join('');
-    this.open(`<div class="card" style="width:min(820px,94vw)"><h2>Chapter ${c.n}: ${c.title}</h2><p class="sub">${c.summary}</p>${rows}<div class="stack"><button id="bk">Back</button></div></div>`);
+    this.open(`<div class="card" style="width:min(820px,94vw)"><h2>Chapter ${c.n}: ${c.title}</h2><p class="sub">${g.nameText(c.summary)}</p>${rows}<div class="stack"><button id="bk">Back</button></div></div>`);
     this.screen.querySelectorAll('button[data-m]').forEach((el) => el.addEventListener('click', () => {
       const id = (el as HTMLElement).dataset.m!; g.missions.startFromMenu(id);
     }));
@@ -132,7 +146,7 @@ export class UI {
 
   showPause() {
     const g = this.g;
-    this.open(`<div class="card"><h2>Paused</h2><p class="sub">Money $${g.save.money} &nbsp;|&nbsp; Missions ${g.save.completed.length}/30</p><div class="stack">
+    this.open(`<div class="card"><h2>Paused</h2><p class="sub">${g.playerName} &nbsp;|&nbsp; Money $${g.save.money} &nbsp;|&nbsp; Missions ${g.save.completed.length}/30</p><div class="stack">
       <button id="r" class="primary">Resume</button><button id="m">Mission select</button><button id="s">Settings</button><button id="ctl">Controls</button><button id="sv">Save game</button><button id="q">Quit to main menu</button></div></div>`);
     this.on('#r', () => g.resume());
     this.on('#m', () => { this.backTo = 'pause'; this.showChapters(); });
@@ -145,29 +159,50 @@ export class UI {
   showResult(o: ResultOpts) {
     const color = o.tone === 'ok' ? '#7dff5a' : '#ff5a6a';
     this.g.cinema.onResult();
-    this.open(`<div class="card cine" style="text-align:center;min-width:420px"><h2 style="color:${color};font-size:40px">${o.title}</h2><p class="sub">${o.sub}</p>${o.lines.map((l) => `<div style="margin:6px 0">${l}</div>`).join('')}<div class="stack">${o.buttons.map((b, i) => `<button data-i="${i}" ${i === 0 ? 'class="primary"' : ''}>${b.label}</button>`).join('')}</div></div>`);
+    this.open(`<div class="card cine" style="text-align:center;min-width:420px"><h2 style="color:${color};font-size:40px">${o.title}</h2><p class="sub">${o.sub}</p>${o.lines.map((l) => `<div style="margin:6px 0">${this.g.nameText(l)}</div>`).join('')}<div class="stack">${o.buttons.map((b, i) => `<button data-i="${i}" ${i === 0 ? 'class="primary"' : ''}>${b.label}</button>`).join('')}</div></div>`);
     this.screen.querySelectorAll('button[data-i]').forEach((el) => el.addEventListener('click', () => o.buttons[Number((el as HTMLElement).dataset.i)].action()));
   }
 
   showWasted(text: string) { this.wasted.textContent = text; this.wasted.classList.remove('hidden'); }
 
   // ---------------------------------------------------------------- dialogue
+  private dlgType: number | null = null; private dlgAuto: number | null = null; private dlgTyping = false;
   showDialogue(lines: string[][], title: string, done: () => void) {
     this.hideScreens(); this.lines = lines; this.li = 0; this.onDlgDone = done;
     $('d-title').textContent = title; this.dlg.classList.remove('hidden'); this.renderLine();
   }
+  /** Subtitle line: typewriter reveal, then auto-advance after a reading-time hold (click/Space
+   *  completes the line first, then skips; Esc skips the scene). Camera cuts per line via cinema. */
   private renderLine() {
-    const [who, text] = this.lines[this.li];
-    $('d-who').textContent = who; $('d-line').textContent = text; $('d-count').textContent = `${this.li + 1} / ${this.lines.length}`;
-    this.g.cinema.onLine(this.li, who);
+    const [whoRaw, textRaw] = this.lines[this.li];
+    const who = this.g.nameText(whoRaw), text = this.g.nameText(textRaw);
+    $('d-who').textContent = who; $('d-count').textContent = `${this.li + 1} / ${this.lines.length}`;
+    this.g.cinema.onLine(this.li, who, text);
+    if (this.dlgType !== null) clearInterval(this.dlgType);
+    if (this.dlgAuto !== null) clearTimeout(this.dlgAuto);
+    const el = $('d-line'); let n = 0; this.dlgTyping = true; el.textContent = '';
+    this.dlgType = window.setInterval(() => {
+      n = Math.min(text.length, n + 2); el.textContent = text.slice(0, n);
+      if (n >= text.length) this.finishTyping(text);
+    }, 24);
+  }
+  private finishTyping(text: string) {
+    if (this.dlgType !== null) { clearInterval(this.dlgType); this.dlgType = null; }
+    this.dlgTyping = false; $('d-line').textContent = text;
+    const hold = Math.min(6500, Math.max(2100, 1500 + text.length * 42));
+    this.dlgAuto = window.setTimeout(() => this.nextLine(), hold);
   }
   private cardFinish: (() => void) | null = null;
   nextLine() {
     if (this.cardFinish) { this.cardFinish(); return; }
     if (this.dlg.classList.contains('hidden')) return;
-    this.li++; if (this.li >= this.lines.length) this.endDialogue(); else { this.renderLine(); this.g.audio.click(); }
+    if (this.dlgTyping) { this.finishTyping(this.lines[this.li][1]); return; }
+    if (this.dlgAuto !== null) { clearTimeout(this.dlgAuto); this.dlgAuto = null; }
+    this.li++; if (this.li >= this.lines.length) this.endDialogue(); else this.renderLine();
   }
   private endDialogue() {
+    if (this.dlgType !== null) { clearInterval(this.dlgType); this.dlgType = null; }
+    if (this.dlgAuto !== null) { clearTimeout(this.dlgAuto); this.dlgAuto = null; }
     this.dlg.classList.add('hidden'); this.g.cinema.end(); const cb = this.onDlgDone; this.onDlgDone = null; if (cb) cb();
   }
 
@@ -175,7 +210,7 @@ export class UI {
   showChapterCard(n: number, title: string, summary: string, done: () => void) {
     if (!document.getElementById('cine-css')) {
       const st = document.createElement('style'); st.id = 'cine-css';
-      st.textContent = `#chcard{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(8,6,20,.55),rgba(0,0,0,.92));animation:chfade 3.6s ease both;pointer-events:auto;text-align:center}
+      st.textContent = `#chcard{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(8,6,20,.18),rgba(0,0,0,.78));animation:chfade 3.6s ease both;pointer-events:auto;text-align:center}
       #chcard .n{letter-spacing:.7em;color:#ffb347;font-size:15px;text-transform:uppercase;animation:chrise 1.4s ease both}
       #chcard h1{font-size:clamp(34px,6vw,76px);letter-spacing:.14em;margin:14px 0 10px;text-transform:uppercase;text-shadow:0 0 40px rgba(255,63,180,.6);animation:chrise 1.6s .2s ease both}
       #chcard p{max-width:640px;opacity:.75;line-height:1.5;animation:chrise 1.8s .5s ease both}
@@ -185,7 +220,7 @@ export class UI {
       document.head.appendChild(st);
     }
     const el = document.createElement('div'); el.id = 'chcard';
-    el.innerHTML = `<div class="bar t"></div><div class="bar b"></div><div class="n">Chapter ${n}</div><h1>${title}</h1><p>${summary}</p>`;
+    el.innerHTML = `<div class="bar t"></div><div class="bar b"></div><div class="n">Chapter ${n}</div><h1>${title}</h1><p>${this.g.nameText(summary)}</p>`;
     $('app')?.appendChild(el) ?? document.body.appendChild(el);
     let fin = false; const finish = () => { if (fin) return; fin = true; this.cardFinish = null; el.remove(); window.removeEventListener('keydown', kd); clearTimeout(tm); done(); };
     const kd = (e: KeyboardEvent) => { if (e.code === 'Escape' || e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); finish(); } };
@@ -195,44 +230,71 @@ export class UI {
 
   // ---------------------------------------------------------------- hud
   toast(text: string) {
-    const t = document.createElement('div'); t.className = 'toast'; t.textContent = text;
+    const t = document.createElement('div'); t.className = 'toast'; t.textContent = this.g.nameText(text);
     const box = $('toasts'); box.appendChild(t); while (box.children.length > 4) box.firstChild!.remove();
     setTimeout(() => t.remove(), 3300);
   }
 
-  /** Pre-rendered city map: sea + beach, district-tinted blocks, road grid, buildings, POI icons. 1 px = 1 m. */
+  /** Pre-rendered island map: water on every side, island shoreline, district-tinted blocks,
+   *  road grid, buildings, causeway + lighthouse islet, POI icons. 1 px = 1 m. */
   private buildMapBase() {
-    const W = HALF * 2, Hh = HALF * 2 + 150;
+    const M = 380; // margin beyond the playable grid: shoreline, water, causeway and lighthouse islet
+    const W = HALF * 2 + M * 2, Hh = HALF * 2 + M * 2;
     const c = document.createElement('canvas'); c.width = W; c.height = Hh; const x = c.getContext('2d')!;
-    const px = (v: number) => v + HALF;
-    x.fillStyle = '#101826'; x.fillRect(0, 0, W, Hh);
-    // districts
-    const tint: Record<string, string> = { glass: '#17283f', lowrail: '#1e2230', ironbell: '#2a2118', halberd: '#1d2a22', skyhook: '#2a1c34', pier: '#162b33', mixed: '#161f2e' };
+    const px = (v: number) => v + HALF + M;
+    const sg = x.createRadialGradient(W / 2, Hh / 2, 500, W / 2, Hh / 2, 1150);
+    sg.addColorStop(0, '#3d8fb8'); sg.addColorStop(0.7, '#2a6f96'); sg.addColorStop(1, '#1d5578');
+    x.fillStyle = sg; x.fillRect(0, 0, W, Hh);
+    // island landmass (same superellipse shoreline as the 3D coast)
+    const islandPath = (scale: number) => {
+      x.beginPath();
+      for (let i = 0; i <= 120; i++) {
+        const a = (i / 120) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+        const A = 745, B = sa > 0 ? 728 : 775, p = 5.5;
+        const r = 1 / Math.pow(Math.pow(Math.abs(ca) / A, p) + Math.pow(Math.abs(sa) / B, p), 1 / p) * scale;
+        const X = px(ca * r), Y = px(sa * r);
+        if (i === 0) x.moveTo(X, Y); else x.lineTo(X, Y);
+      }
+      x.closePath();
+    };
+    islandPath(1.04); x.fillStyle = '#e6d7a8'; x.fill();        // pale sand shore ring
+    islandPath(1); x.fillStyle = '#b9c9a4'; x.fill();           // soft grass apron
+    x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 3; islandPath(1.04); x.stroke();
+    // districts (stronger tints so neighbourhoods read at minimap size)
+    const tint: Record<string, string> = { glass: '#a9c6e2', lowrail: '#e8c39a', ironbell: '#d9b48c', halberd: '#b7c49a', skyhook: '#c9bde6', pier: '#a8dcd2', mixed: '#c4dcb0' };
     for (let i = 0; i < NLINES - 1; i++) for (let j = 0; j < NLINES - 1; j++) {
       const cx = lineCoord(i) + 40, cz = lineCoord(j) + 40; x.fillStyle = tint[districtAt(cx, cz)]; x.fillRect(px(lineCoord(i)), px(lineCoord(j)), 80, 80);
     }
-    // beach + sea
-    const seaTop = HALF + 77;
-    x.fillStyle = '#4b4430'; x.fillRect(0, px(HALF), W, seaTop - HALF + 2);
-    const sg = x.createLinearGradient(0, px(seaTop), 0, Hh); sg.addColorStop(0, '#0e5470'); sg.addColorStop(1, '#082a3d');
-    x.fillStyle = sg; x.fillRect(0, px(seaTop), W, Hh - px(seaTop));
-    x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 2; x.beginPath(); x.moveTo(0, px(seaTop)); x.lineTo(W, px(seaTop)); x.stroke();
-    // roads
-    x.fillStyle = '#566580';
-    for (let i = 0; i < NLINES; i++) { const L = lineCoord(i); x.fillRect(px(L) - ROAD_W / 2, 0, ROAD_W, W); x.fillRect(0, px(L) - ROAD_W / 2, W, ROAD_W); }
-    x.fillStyle = 'rgba(255,214,120,.5)';
-    for (let i = 0; i < NLINES; i++) { const L = lineCoord(i); x.fillRect(px(L) - 0.8, 0, 1.6, W); x.fillRect(0, px(L) - 0.8, W, 1.6); }
+    // south beach strip
+    x.fillStyle = '#f0dcab'; x.fillRect(px(-640), px(HALF), HALF * 2, 82);
+    // causeway + lighthouse islet (south-east)
+    x.strokeStyle = '#f4f6f8'; x.lineWidth = 11; x.beginPath(); x.moveTo(px(585), px(688)); x.lineTo(px(905), px(845)); x.stroke();
+    x.beginPath(); x.arc(px(931), px(863), 72, 0, 7); x.fillStyle = '#b9c9a4'; x.fill();
+    x.strokeStyle = 'rgba(220,245,255,.5)'; x.lineWidth = 2; x.stroke();
+    x.beginPath(); x.arc(px(939), px(853), 6, 0, 7); x.fillStyle = '#ffd34a'; x.fill();
+    // roads (playable grid only — they stop at the seawall / beach)
+    x.fillStyle = '#ffffff';
+    for (let i = 0; i < NLINES; i++) { const L = lineCoord(i); x.fillRect(px(L) - ROAD_W / 2 - 1.6, px(-HALF), ROAD_W + 3.2, HALF * 2); x.fillRect(px(-HALF), px(L) - ROAD_W / 2 - 1.6, HALF * 2, ROAD_W + 3.2); }
+    x.fillStyle = '#d7dde3';
+    for (let i = 0; i < NLINES; i++) { const L = lineCoord(i); x.fillRect(px(L) - ROAD_W / 2, px(-HALF), ROAD_W, HALF * 2); x.fillRect(px(-HALF), px(L) - ROAD_W / 2, HALF * 2, ROAD_W); }
     // buildings
     const seen = new Set<unknown>();
     for (const list of this.g.city.colliders) for (const a of list) {
       if (seen.has(a)) continue; seen.add(a);
-      x.fillStyle = a.h > 60 ? '#0b121e' : '#0f1726'; x.fillRect(px(a.minX), px(a.minZ), a.maxX - a.minX, a.maxZ - a.minZ);
-      x.strokeStyle = 'rgba(120,150,200,.28)'; x.lineWidth = 1; x.strokeRect(px(a.minX) + .5, px(a.minZ) + .5, a.maxX - a.minX - 1, a.maxZ - a.minZ - 1);
+      x.fillStyle = a.h > 60 ? '#7e93a8' : '#93a7ba'; x.fillRect(px(a.minX), px(a.minZ), a.maxX - a.minX, a.maxZ - a.minZ);
+      x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 1; x.strokeRect(px(a.minX) + .5, px(a.minZ) + .5, a.maxX - a.minX - 1, a.maxZ - a.minZ - 1);
+    }
+    // civic places: small icon discs only (no text inside the minimap)
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    for (const c of CIVIC) {
+      x.beginPath(); x.arc(px(c.x), px(c.z), 8.5, 0, 7); x.fillStyle = c.color; x.fill();
+      x.lineWidth = 2.4; x.strokeStyle = '#ffffff'; x.stroke();
+      x.fillStyle = '#ffffff'; x.font = '900 11px sans-serif'; x.fillText(c.icon, px(c.x), px(c.z) + 0.5);
     }
     // POIs
     for (const p of Object.values(POIS)) {
-      x.beginPath(); x.arc(px(p.x), px(p.z), 7, 0, 7); x.fillStyle = '#0a0f18'; x.fill();
-      x.beginPath(); x.arc(px(p.x), px(p.z), 5, 0, 7); x.fillStyle = '#ffd34a'; x.fill();
+      x.beginPath(); x.arc(px(p.x), px(p.z), 5.5, 0, 7); x.fillStyle = '#ffffff'; x.fill();
+      x.beginPath(); x.arc(px(p.x), px(p.z), 3.8, 0, 7); x.fillStyle = '#f2a81d'; x.fill();
     }
     this.mapBase = c;
   }
@@ -244,14 +306,14 @@ export class UI {
 
   private drawMinimap() {
     const x = this.mctx; if (!x) return; if (!this.mapBase) this.buildMapBase();
-    const g = this.g; const p = g.player; const S = this.mini.width; const R = S / 2; const scale = 0.85 * S / 200;
+    const g = this.g; const p = g.player; const S = this.mini.width; const R = S / 2; const scale = 0.68 * S / 200;
     const px = p.vehicle ? p.vehicle.x : p.x, pz = p.vehicle ? p.vehicle.z : p.z;
     const rot = g.camYaw - Math.PI;
     x.clearRect(0, 0, S, S);
     x.save(); x.beginPath(); x.arc(R, R, R - 2, 0, 7); x.clip();
-    x.fillStyle = '#050810'; x.fillRect(0, 0, S, S);
+    x.fillStyle = '#2a6f96'; x.fillRect(0, 0, S, S);
     x.translate(R, R); x.rotate(rot); x.scale(scale, scale); x.translate(-px, -pz);
-    x.drawImage(this.mapBase!, -HALF, -HALF);
+    x.drawImage(this.mapBase!, -HALF - 380, -HALF - 380);
     const lim = (R - 10) / scale;
     const dot = (mx: number, mz: number, color: string, r: number, ring = false) => {
       let dx = mx - px, dz = mz - pz; const d = Math.hypot(dx, dz);
@@ -265,28 +327,37 @@ export class UI {
       const ax = snapLine(px), az = snapLine(pz), bx = snapLine(om.x), bz = snapLine(om.z);
       const pts: [number, number][] = [[px, pz], [px, az], [ax, az], [bx, az], [bx, bz], [om.x, bz], [om.x, om.z]];
       x.save(); x.lineJoin = 'round'; x.lineCap = 'round';
-      x.strokeStyle = 'rgba(0,0,0,.65)'; x.lineWidth = 6 / scale; x.beginPath(); pts.forEach((q, i) => (i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]))); x.stroke();
-      x.strokeStyle = '#ff3fb4'; x.lineWidth = 3.4 / scale; x.beginPath(); pts.forEach((q, i) => (i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]))); x.stroke();
+      x.strokeStyle = 'rgba(255,255,255,.95)'; x.lineWidth = 6.5 / scale; x.beginPath(); pts.forEach((q, i) => (i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]))); x.stroke();
+      x.strokeStyle = '#f59e0b'; x.lineWidth = 3.6 / scale; x.beginPath(); pts.forEach((q, i) => (i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]))); x.stroke();
       x.restore();
     }
     for (const v of g.vehicles) { if (v.team === 'police' && g.stars > 0 && !v.destroyed) dot(v.x, v.z, (Math.floor(g.time * 4) % 2) ? '#ff3030' : '#3070ff', 4.5); }
     for (const a of g.actors) { if (a.team === 'enemy' && !a.dead && Math.hypot(a.x - px, a.z - pz) < 130) dot(a.x, a.z, '#ff4a4a', 3.2); }
     for (const m of g.markers) {
-      const col = { goal: '#35f0ff', item: '#7dff5a', cp: '#ff3fb4', cp2: '#a04a80', target: '#ff4a4a', start: '#ffd34a', zone: '#ffa030' }[m.kind];
+      const col = { goal: '#0ea5c9', item: '#3fae4a', cp: '#f59e0b', cp2: '#c98a2d', target: '#e23b3b', start: '#f2a81d', zone: '#f59e0b' }[m.kind];
       dot(m.x, m.z, col, m.kind === 'cp2' ? 3.2 : 6.5, m.kind === 'goal' || m.kind === 'start' || m.kind === 'zone');
     }
     x.restore();
     // view cone + player arrow (map is rotated so the camera direction is always up)
     x.save(); x.translate(R, R);
-    const cone = x.createRadialGradient(0, 0, 4, 0, -R * 0.7, R * 0.7); cone.addColorStop(0, 'rgba(255,255,255,.28)'); cone.addColorStop(1, 'rgba(255,255,255,0)');
+    const cone = x.createRadialGradient(0, 0, 4, 0, -R * 0.7, R * 0.7); cone.addColorStop(0, 'rgba(255,255,255,.20)'); cone.addColorStop(1, 'rgba(255,255,255,0)');
     x.fillStyle = cone; x.beginPath(); x.moveTo(0, 0); x.lineTo(-R * 0.45, -R * 0.78); x.lineTo(R * 0.45, -R * 0.78); x.closePath(); x.fill();
     const heading = p.vehicle ? p.vehicle.heading : p.yaw; x.rotate(g.camYaw - heading);
-    x.fillStyle = '#ffffff'; x.strokeStyle = '#000'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(0, -11); x.lineTo(7.5, 9); x.lineTo(0, 4); x.lineTo(-7.5, 9); x.closePath(); x.fill(); x.stroke();
+    x.shadowColor = 'rgba(10,30,50,.55)'; x.shadowBlur = 5; x.shadowOffsetY = 2;
+    x.fillStyle = '#ffffff'; x.strokeStyle = '#12314a'; x.lineWidth = 2.2; x.lineJoin = 'round';
+    x.beginPath(); x.moveTo(0, -14); x.lineTo(9.5, 10.5); x.lineTo(0, 5); x.lineTo(-9.5, 10.5); x.closePath(); x.fill(); x.stroke();
+    x.shadowBlur = 0; x.shadowOffsetY = 0;
+    x.beginPath(); x.arc(0, 1.5, 2.6, 0, 7); x.fillStyle = '#0ea5c9'; x.fill();
     x.restore();
     // north indicator
-    const nx = Math.sin(rot), ny = -Math.cos(rot); const bx = R + nx * (R - 14), by = R + ny * (R - 14);
-    x.beginPath(); x.arc(bx, by, 10, 0, 7); x.fillStyle = 'rgba(8,12,24,.9)'; x.fill(); x.strokeStyle = '#35f0ff'; x.lineWidth = 1.5; x.stroke();
-    x.fillStyle = '#ffffff'; x.font = 'bold 13px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('N', bx, by + 0.5);
+    // soft glass highlight + inner ring
+    x.save(); x.beginPath(); x.arc(R, R, R - 2, 0, 7); x.clip();
+    const gl = x.createLinearGradient(0, 0, 0, S); gl.addColorStop(0, 'rgba(255,255,255,.16)'); gl.addColorStop(0.45, 'rgba(255,255,255,0)'); gl.addColorStop(1, 'rgba(10,40,70,.14)');
+    x.fillStyle = gl; x.fillRect(0, 0, S, S); x.restore();
+    x.beginPath(); x.arc(R, R, R - 3, 0, 7); x.strokeStyle = 'rgba(255,255,255,.75)'; x.lineWidth = 2; x.stroke();
+    const nx = Math.sin(rot), ny = -Math.cos(rot); const bx = R + nx * (R - 15), by = R + ny * (R - 15);
+    x.beginPath(); x.arc(bx, by, 8.5, 0, 7); x.fillStyle = 'rgba(18,49,74,.78)'; x.fill(); x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 1.2; x.stroke();
+    x.fillStyle = '#ffffff'; x.font = '700 10px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('N', bx, by + 0.5);
   }
 
   // ---------------------------------------------------------------- weapon wheel (hold Q)
@@ -360,14 +431,14 @@ export class UI {
     const wk = p.weapon; $('weapon').textContent = v ? `Driving ${v.kind}` : wk ? WEAPONS[wk].name : 'Unarmed (1-3 to equip)';
     $('speed').innerHTML = v ? `${Math.round(v.speed * 3.6)} <small>km/h</small>` : '';
     $('crosshair').classList.toggle('hidden', !(wk && !v));
-    $('zone').textContent = `${g.districtName}  ${g.sky.clock}`;
+    $('zone').textContent = `${g.districtName} · ${g.sky.clock}`;
     const ob = g.objective; const has = !!ob.title;
     $('objective').classList.toggle('hidden', !has);
-    $('obj-title').textContent = ob.title; $('obj-text').textContent = ob.text;
+    $('obj-title').textContent = g.nameText(ob.title); $('obj-text').textContent = g.nameText(ob.text);
     $('obj-timer').textContent = ob.timer !== null ? `${Math.floor(Math.max(0, ob.timer) / 60)}:${String(Math.floor(Math.max(0, ob.timer) % 60)).padStart(2, '0')}` : '';
-    $('obj-extra').textContent = ob.extra;
+    $('obj-extra').textContent = g.nameText(ob.extra);
     const om = this.objectiveMarker(); const ppx = p.vehicle ? p.vehicle.x : p.x, ppz = p.vehicle ? p.vehicle.z : p.z;
-    $('obj-dist').textContent = om ? `${Math.round(Math.hypot(om.x - ppx, om.z - ppz))} m` : '';
+    $('obj-dist').textContent = om ? `◎ ${Math.round(Math.hypot(om.x - ppx, om.z - ppz))} m away` : '';
     if (!g.missions.active && !g.nextMission()) { $('obj-title').textContent = 'Free roam'; $('obj-text').textContent = 'Story complete.'; }
     // prompt
     let prompt = '';
@@ -380,7 +451,7 @@ export class UI {
     }
     const pr = $('prompt'); pr.textContent = prompt; pr.classList.toggle('hidden', !prompt);
     const bust = $('bust'); bust.classList.toggle('hidden', g.police.bustT <= 0.05); const bp = Math.min(100, (g.police.bustT / 2.6) * 100); $('bust-i').style.width = `${bp}%`; bust.classList.toggle('hot', bp > 60);
-    const fps = $('fps'); fps.classList.toggle('hidden', !g.settings.fps); fps.textContent = `${g.fps} fps  v:${g.vehicles.length} a:${g.actors.length}`;
+    const fps = $('fps'); fps.classList.toggle('hidden', !g.settings.fps); fps.textContent = `${g.fps} fps · ${g.frameMs} ms · 1% low ${g.low1} · ${g.settings.quality} ${innerWidth}x${innerHeight} · calls ${g.drawCalls} · tris ${(g.triCount/1000).toFixed(0)}k`;
     if (this.wheelOpenFlag) this.drawWheel();
     const hurt = $('hurt'); hurt.style.opacity = String(g.settings.post ? 0 : g.hurtFlash * 0.8);
     this.drawMinimap();

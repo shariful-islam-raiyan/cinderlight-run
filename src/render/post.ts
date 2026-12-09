@@ -24,6 +24,8 @@ void main(){
   vec2 d = vUv - 0.5; float r2 = dot(d, d);
   vec2 off = d * r2 * uCA * 4.0;
   vec3 c = vec3(texture2D(tDiffuse, vUv + off).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - off).b);
+  vec2 px = 1.0 / uRes; vec3 blur = (texture2D(tDiffuse, vUv + vec2(px.x,0.0)).rgb + texture2D(tDiffuse, vUv - vec2(px.x,0.0)).rgb + texture2D(tDiffuse, vUv + vec2(0.0,px.y)).rgb + texture2D(tDiffuse, vUv - vec2(0.0,px.y)).rgb) * 0.25;
+  c += (c - blur) * 0.32; // subtle detail sharpening (not a substitute for real texture resolution)
   if (uDof > 0.001) { // cheap radial blur for cutscene / photo depth-of-field look
     vec3 s = c; float k = uDof * smoothstep(0.1, 0.6, length(d)) * 0.012;
     for (int i = 0; i < 6; i++) { float a = float(i) * 1.0472; s += texture2D(tDiffuse, vUv + vec2(cos(a), sin(a)) * k).rgb; }
@@ -53,7 +55,7 @@ export class Post {
   gtao: GTAOPass | null = null;
   hideForAO: THREE.Object3D[] = [];
   q: QualityPreset | null = null;
-  bloomBase = 0.32;
+  bloomBase = 0.36;
   dof = 0; bars = 0;
   private size = new THREE.Vector2();
 
@@ -78,7 +80,7 @@ export class Post {
       g.render = (...a: Parameters<GTAOPass['render']>) => { const vis = this.hideForAO.map((o) => o.visible); this.hideForAO.forEach((o) => (o.visible = false)); orig(...a); this.hideForAO.forEach((o, i) => (o.visible = vis[i])); };
       c.addPass(g); this.gtao = g;
     }
-    if (q.bloom) { this.bloom = new UnrealBloomPass(new THREE.Vector2(w, h), this.bloomBase, 0.55, 1.0); c.addPass(this.bloom); }
+    if (q.bloom) { this.bloom = new UnrealBloomPass(new THREE.Vector2(w, h), this.bloomBase, 0.55, 0.85); c.addPass(this.bloom); }
     this.grade = new ShaderPass(GRADE_SHADER);
     this.grade.uniforms.uGrain.value = q.grain ? 0.011 : 0; this.grade.uniforms.uCA.value = q.ca ? 0.0003 : 0;
     this.grade.uniforms.uRes.value.set(w, h);
@@ -102,7 +104,7 @@ export class Post {
       const norm = (src: THREE.Color, dst: THREE.Color) => { const m = Math.max(src.r, src.g, src.b, 1e-4); dst.setRGB(src.r / m, src.g / m, src.b / m); };
       norm(g.shadow, u.uShadow.value); norm(g.highlight, u.uHigh.value);
       u.uDof.value = this.dof; u.uBars.value = this.bars;
-      u.uVig.value = 0.5 + 0.1 * night;
+      u.uVig.value = 0.42 + 0.05 * night;
     }
     if (this.bloom) this.bloom.strength = this.bloomBase * (0.55 + 0.9 * night + 0.3 * rain) + flash * 0.6;
   }

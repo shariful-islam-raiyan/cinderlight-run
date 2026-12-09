@@ -14,3 +14,6 @@ trailer/node_modules/
 trailer/out/
 trailer/public/frames/
 *.zip
+capture-frames/
+assets_src/glb_raw/
+tools/dev/*.log

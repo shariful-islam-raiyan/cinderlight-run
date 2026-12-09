@@ -1,6 +1,6 @@
 # VISUAL_UPGRADE.md - Cinderlight Run "premium visual" pass
 
-Goal: make the existing game look like a modern open-world crime game (golden-hour coast, neon night city, wet roads, rain) while keeping the story, Nova Kestrel, Kade Marrow, 10 chapters / 30 missions, save format, controls and local-server workflow. Nothing from GTA 6 / Rockstar is used. **A browser Three.js game does not reach AAA realism; this targets the best look that stays playable in a browser.**
+Goal: make the existing game look like a modern open-world crime game (golden-hour coast, neon night city, wet roads, rain) while keeping the story, Nova Kestrel, Ryan, 10 chapters / 30 missions, save format, controls and local-server workflow. Nothing from GTA 6 / Rockstar is used. **A browser Three.js game does not reach AAA realism; this targets the best look that stays playable in a browser.**
 
 ## 1. Baseline (before any change)
 - `npm run build`: passed. `npm run test:smoke`: 63/63 passed (all 30 missions complete via the runner).
@@ -79,7 +79,7 @@ Full detail is in `ANIMATION_AUDIT.md` and `GLITCH_REPORT.md`. This round was ab
 
 ## 12. Round 4 (Blender pass) - what changed visually, measured
 
-Original only; no GTA / Rockstar asset, map, character, logo, mission or name. Story, Nova Kestrel, Kade Marrow, 10 chapters / 30 missions, save format, controls and the local-server workflow are unchanged. Audio untouched. Asset provenance and licence: `ASSETS.md` (last section). Before / after images: `screenshots/blender-pass/50_before_after_*.jpg` (before = the master-animation build, captured with the same script).
+Original only; no GTA / Rockstar asset, map, character, logo, mission or name. Story, Nova Kestrel, Ryan, 10 chapters / 30 missions, save format, controls and the local-server workflow are unchanged. Audio untouched. Asset provenance and licence: `ASSETS.md` (last section). Before / after images: `screenshots/blender-pass/50_before_after_*.jpg` (before = the master-animation build, captured with the same script).
 
 ### What is new
 | Area | Change | Blender GLB or procedural |

@@ -1,6 +1,6 @@
 # Cinderlight Run
 
-Cinderlight Run is an original story-mode open-world crime game for PC browsers. It is built with Vite, Three.js, and TypeScript. Audio is generated in code with Web Audio, so no audio files are bundled. The art uses original Blender-authored GLB assets for cars, props, and character parts, with procedural fallbacks for buildings, roads, water, sky, and other scene elements. No downloaded, Sketchfab, or Rockstar models are used.
+Cinderlight Run is an original story-mode open-world crime game for PC browsers. It is built with Vite, Three.js, and TypeScript. Audio is generated in code with Web Audio, so no audio files are bundled. The art uses original Blender-authored GLB assets and procedural geometry, plus a small set of CC-BY-4.0 models supplied by the project owner and credited in `ASSETS.md` and in the game menu. No Rockstar assets are used.
 
 The game is set in the neon city of Lowrail / Nova Kestrel. It includes a story campaign with chapters, missions, driving, police chases, traffic, pedestrians, and third-person action.
 
@@ -59,6 +59,10 @@ npm run serve
 Then open **http://127.0.0.1:4173** again. Do not clear the browser site data or localStorage for that address, because the save is stored there.
 
 If you update from a ZIP file, extract the new ZIP into a separate folder and run it from there. The save will still load if the browser and address stay the same.
+
+## FPS check
+
+Press **F3** in game to show FPS, frame time, 1% low, quality, resolution, draw calls, and triangles. See `PC_FPS_TEST.md` for the full PC benchmark steps.
 
 ## Troubleshooting
 
@@ -149,7 +153,7 @@ node tools/perf-views.mjs medium 2
 | puppeteer-core (tests only) | Apache-2.0 |
 | Fonts | System fonts; no font files are bundled |
 
-No Sketchfab model from the audited list is used in the game. The build environment could not verify Sketchfab downloads or licenses, and no model was scraped or ripped. Original procedural or Blender-authored replacements are used instead. See `ASSETS.md` for details.
+Some owner-supplied CC-BY-4.0 models are used and credited in `ASSETS.md`. Two owner-supplied USDZ building sets had no licence file inside; confirm their source and licence before any public or commercial release. See `ASSETS.md` for details.
 
 ## Known limitations
 

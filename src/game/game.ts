@@ -21,16 +21,18 @@ import { Cinema } from './cinema';
 import { PedManager, TrafficManager, roadPointNear, updateGunman } from './ai';
 import { PoliceManager } from './police';
 import { MissionRunner, MissionDef, allMissions, Marker } from './missions';
-import { SaveData, loadSave, loadSettings, newSave, saveSettings, writeSave } from './storage';
+import { SaveData, cleanPlayerName, loadSave, loadSettings, newSave, saveSettings, writeSave } from './storage';
 import { angleDiff, clamp, damp, wrapAngle } from '../util';
 import story from '../data/story.json';
 
 export type GState = 'loading' | 'menu' | 'playing' | 'paused' | 'dialogue' | 'dead' | 'result';
 
-export const WEAPONS: Record<string, { name: string; dmg: number; rate: number; spread: number; range: number; auto: boolean; color: number }> = {
-  pistol: { name: 'Sidearm', dmg: 25, rate: 0.3, spread: 0.01, range: 110, auto: false, color: 0xffe9a0 },
-  smg: { name: 'Drum SMG', dmg: 13, rate: 0.085, spread: 0.035, range: 100, auto: true, color: 0xffd070 },
-  arc: { name: 'Arc Pulse', dmg: 42, rate: 0.4, spread: 0.004, range: 150, auto: false, color: 0x35f0ff },
+// kick = recoil-spring amplitude, bloom = spread added per shot (rad), vel = projectile speed m/s (impact lands after travel),
+// fall = [full-damage range m, min-damage range m, min fraction]
+export const WEAPONS: Record<string, { name: string; dmg: number; rate: number; spread: number; range: number; auto: boolean; color: number; kick: number; bloom: number; vel: number; fall: [number, number, number] }> = {
+  pistol: { name: 'Sidearm', dmg: 25, rate: 0.3, spread: 0.01, range: 110, auto: false, color: 0xffe9a0, kick: 0.75, bloom: 0.012, vel: 360, fall: [25, 80, 0.45] },
+  smg: { name: 'Drum SMG', dmg: 13, rate: 0.085, spread: 0.035, range: 100, auto: true, color: 0xffd070, kick: 0.45, bloom: 0.008, vel: 380, fall: [18, 60, 0.4] },
+  arc: { name: 'Arc Pulse', dmg: 42, rate: 0.4, spread: 0.004, range: 150, auto: false, color: 0x35f0ff, kick: 1.35, bloom: 0.02, vel: 130, fall: [40, 120, 0.6] },
 };
 const WEAPON_KEYS: [string, string][] = [['Digit1', 'pistol'], ['Digit2', 'smg'], ['Digit3', 'arc']];
 
@@ -65,7 +67,8 @@ export class Game {
   actors: Actor[] = [];
   player!: Actor;
   heat = 0;
-  playerSpeed = 0;
+  playerSpeed = 0; private pvx = 0; private pvz = 0; // on-foot velocity (m/s) for acceleration-based movement
+  private coyoteT = 0; private jumpBufT = 0; private jumpCut = false; private recoilRecover = 0; // jump feel timers (s); recoilRecover = muzzle climb the camera eases back from
   q: QualityPreset = QUALITY.medium;
 
   camYaw = 0; camPitch = 0.28; camShake = 0; camRoll = 0; armor = 0; wheelOpen = false; cinema!: Cinema;
@@ -75,9 +78,11 @@ export class Game {
   markers: Marker[] = [];
   beams: THREE.Group[] = [];
   objective = { title: '', text: '', timer: null as number | null, extra: '' };
-  tracers: { line: THREE.Line; life: number }[] = [];
+  tracers: { line: THREE.Line; life: number; x1?: number; y1?: number; z1?: number; x2?: number; y2?: number; z2?: number; prog?: number; vel?: number; len?: number }[] = [];
+  stamina = 100; private stamDelay = 0; private exhausted = false; private bloom = 0; private meleeCd = 0; private meleeHitT = -1; private lastStepIdx = 0;
+  private pendingShots: { t: number; fn: () => void }[] = []; // bullet impacts scheduled by projectile travel time
   hurtFlash = 0; lastHurt = 99; fireCd = 0; missionCooldown = 3;
-  hintCd = 0; god = false; fpsAcc = 0; fpsFrames = 0; fps = 0;
+  hintCd = 0; god = false; fpsAcc = 0; fpsFrames = 0; fps = 0; frameMs = 0; low1 = 0; drawCalls = 0; triCount = 0; private frameTimes: number[] = [];
   sun!: THREE.DirectionalLight; hemi!: THREE.HemisphereLight;
   headlight!: THREE.SpotLight;
   fill!: THREE.PointLight;
@@ -106,8 +111,8 @@ export class Game {
     progress(0.15, 'Lighting the sky');
     this.hemi = new THREE.HemisphereLight(0x4a5cff, 0x1a1030, 0.7); this.scene.add(this.hemi);
     this.sun = new THREE.DirectionalLight(0xffffff, 1); this.sun.castShadow = true;
-    const sc = this.sun.shadow.camera; sc.left = -90; sc.right = 90; sc.top = 90; sc.bottom = -90; sc.near = 10; sc.far = 450;
-    this.sun.shadow.bias = -0.0006; this.sun.shadow.normalBias = 0.6;
+    const sc = this.sun.shadow.camera; sc.left = -75; sc.right = 75; sc.top = 75; sc.bottom = -75; sc.near = 10; sc.far = 450;
+    this.sun.shadow.bias = -0.00035; this.sun.shadow.normalBias = 0.35;
     this.scene.add(this.sun, this.sun.target);
     this.sky = new Sky(this.scene, this.sun, this.hemi);
     this.assets = new Assets(this.renderer); this.env = new EnvManager(this.renderer, this.scene);
@@ -218,12 +223,11 @@ export class Game {
     const i = this.actors.indexOf(a); if (i >= 0) this.actors.splice(i, 1);
   }
 
-  tracer(x1: number, y1: number, z1: number, x2: number, y2: number, z2: number, color = 0xffe9a0) {
+  tracer(x1: number, y1: number, z1: number, x2: number, y2: number, z2: number, color = 0xffe9a0, vel = 360) {
     const t = this.tracers.find((q) => q.life <= 0); if (!t) return;
-    const pos = t.line.geometry.attributes.position as THREE.BufferAttribute;
-    pos.setXYZ(0, x1, y1, z1); pos.setXYZ(1, x2, y2, z2); pos.needsUpdate = true;
+    Object.assign(t, { x1, y1, z1, x2, y2, z2, prog: 0, vel, len: Math.hypot(x2 - x1, y2 - y1, z2 - z1) });
     (t.line.material as THREE.LineBasicMaterial).color.setHex(color);
-    t.line.visible = true; t.life = 0.07;
+    t.line.visible = true; t.life = Math.max(0.05, (t.len || 0) / vel + 0.04);
   }
 
   toast(text: string) { this.ui.toast(text); }
@@ -235,19 +239,21 @@ export class Game {
   hurtPlayer(n: number, sx?: number, sz?: number) {
     if (this.god || this.player.dead || this.state !== 'playing') return;
     if (this.armor > 0) { const soak = Math.min(this.armor, n * 0.7); this.armor -= soak; n -= soak; }
-    this.player.hp -= n; this.lastHurt = 0; this.hurtFlash = 1; this.camShake = Math.max(this.camShake, 0.25);
+    this.player.hp -= n; this.lastHurt = 0; this.hurtFlash = 1; this.camShake = Math.max(this.camShake, clamp(0.12 + n * 0.012, 0.15, 0.55));
+    this.player.flinch = 1;
+    if (sx !== undefined && sz !== undefined) { const dx = this.player.x - sx, dz = this.player.z - sz, l = Math.hypot(dx, dz) || 1; this.player.flinchX = dx / l; this.player.flinchZ = dz / l; this.player.knock(dx, dz, clamp(n * 0.05, 0.3, 2.2)); }
     this.audio.hit();
-    void sx; void sz;
     if (this.player.hp <= 0) { this.player.hp = 0; this.playerDied(); }
   }
 
   /** Apply damage to an actor from the player or the world. */
-  damageActor(a: Actor, dmg: number, byPlayer: boolean, fromX: number, fromZ: number) {
+  damageActor(a: Actor, dmg: number, byPlayer: boolean, fromX: number, fromZ: number, knockImpulse = 0) {
     if (a.dead || a === this.player) return;
     this.particles.emit(a.x, a.y + 1.3, a.z, 0, 1, 0, 0.4, 0.6, 0.8, 0.05, 0.05, -4);
     if (a.kind === 'ped') { a.fleeT = 8; (a.tag as any).thr = { x: fromX, z: fromZ }; this.peds.panic(a.x, a.z, 18); if (byPlayer) this.addHeat(0.2); }
     if (a.kind === 'enemy' || a.kind === 'cop') a.aggro = true;
-    if (a.damage(dmg)) this.killActor(a, byPlayer);
+    if (knockImpulse > 0) a.knock(a.x - fromX, a.z - fromZ, knockImpulse);
+    if (a.damage(dmg, fromX, fromZ)) this.killActor(a, byPlayer);
   }
   killActor(a: Actor, byPlayer: boolean) {
     this.particles.emit(a.x, a.y + 1, a.z, 0, 2, 0, 0.6, 1, 0.7, 0.02, 0.02, -3);
@@ -354,12 +360,16 @@ export class Game {
     this.placePlayerAt(p.x + 6, p.z + 6); this.camYaw = Math.PI * 0.75; this.camPitch = 0.3;
     this.player.hp = 100; this.armor = 0; this.player.setWeapon(null);
   }
-  startNewGame() {
-    this.save = newSave(); writeSave(this.save); this.hasSave = true;
+  /** The hero's name, chosen by the player at New Game (default Alex; old saves load as Alex). */
+  get playerName() { return cleanPlayerName(this.save.playerName); }
+  /** Story text is authored with the placeholder hero name; swap in the player's name for display. */
+  nameText(s: string) { const n = this.playerName; return s.replace(/Ryan's/g, `${n}'s`).replace(/\bRyan\b/g, n); }
+  startNewGame(playerName?: string) {
+    this.save = newSave(playerName); writeSave(this.save); this.hasSave = true;
     this.resetWorld(); this.newGameWorldState(); this.missions.abort();
     this.sky.hour = 17.4;
     this.ui.hideScreens(); this.setState('playing'); this.input.lock();
-    this.toast('Walk into the yellow marker to begin mission 1.1');
+    this.toast(`Welcome to Nova Kestrel, ${this.playerName}. Walk into the yellow marker to begin mission 1.1`);
   }
   continueGame() {
     const s = loadSave(); if (s) this.save = s;
@@ -404,7 +414,7 @@ export class Game {
     this.placePlayerAt(spot.x + 6, spot.z + 6);
     this.player.dead = false; this.player.hp = 100; this.player.deathTilt = 0; this.player.model.group.rotation.x = 0;
     this.ui.hideScreens();
-    if (hadMission) { this.missions.fail(busted ? 'Kade was busted by the Watch.' : 'Kade was taken down.'); }
+    if (hadMission) { this.missions.fail(busted ? `${this.playerName} was busted by the Watch.` : `${this.playerName} was taken down.`); }
     else { this.setState('playing'); this.input.lock(); this.toast(busted ? `Busted. Paid $${fee} in fines.` : `Patched up. Hospital bill $${fee}.`); }
   }
 
@@ -412,9 +422,12 @@ export class Game {
   loop(now: number) {
     requestAnimationFrame((t) => this.loop(t));
     if (this.manual) { this.lastT = now; return; } // debug: evidence tools step the game by hand
-    const raw = Math.min(0.1, Math.max(0.001, (now - this.lastT) / 1000)); this.lastT = now;
-    this.fpsAcc += raw; this.fpsFrames++;
-    if (this.fpsAcc > 0.5) { this.fps = Math.round(this.fpsFrames / this.fpsAcc); this.fpsAcc = 0; this.fpsFrames = 0; }
+    const rawReal = Math.max(0.001, (now - this.lastT) / 1000); const raw = Math.min(0.1, rawReal); this.lastT = now;
+    this.fpsAcc += rawReal; this.fpsFrames++; this.frameTimes.push(rawReal * 1000); if (this.frameTimes.length > 600) this.frameTimes.shift();
+    if (this.fpsAcc > 0.5) { this.fps = Math.round(this.fpsFrames / this.fpsAcc); this.frameMs = Math.round((this.fpsAcc / this.fpsFrames) * 10000) / 10;
+      const sorted = [...this.frameTimes].sort((a, b) => b - a); const worst = sorted.slice(0, Math.max(1, Math.floor(sorted.length * 0.01)));
+      this.low1 = worst.length ? Math.round(1000 / (worst.reduce((a, b) => a + b, 0) / worst.length)) : this.fps;
+      this.fpsAcc = 0; this.fpsFrames = 0; }
     // stable delta: long frames are split into equal sub-steps (<= 20 ms) so physics/AI/animation behave the same at 20, 60 or 144 FPS
     const n = Math.max(1, Math.ceil(raw / 0.02)), h = raw / n;
     for (let i = 0; i < n; i++) { this.update(h, i === n - 1); this.input.endFrame(); }
@@ -422,9 +435,10 @@ export class Game {
   }
 
   render() {
+    this.renderer.info.autoReset = false; this.renderer.info.reset();
     this.post.update(this.sky.grade, this.time, this.hurtFlash, this.sky.night, this.weather.rain, this.weather.flash);
     this.renderer.toneMappingExposure = this.sky.exposure;
-    if (!this.post.render()) this.renderer.render(this.scene, this.camera);
+    if (!this.post.render()) this.renderer.render(this.scene, this.camera); this.drawCalls = this.renderer.info.render.calls; this.triCount = this.renderer.info.render.triangles;
   }
 
   /** Deterministic stepping without rendering (used by tests). */
@@ -443,31 +457,45 @@ export class Game {
     this.hintCd -= dt;
     if (this.state === 'playing' && this.post.dof > 0) this.post.dof = Math.max(0, this.post.dof - dt * 3);
     this.hurtFlash = Math.max(0, this.hurtFlash - dt * 2);
-    this.camShake = Math.max(0, this.camShake - dt * 1.4);
-    for (const t of this.tracers) { if (t.life > 0) { t.life -= dt; if (t.life <= 0) t.line.visible = false; } }
+    this.camShake = Math.max(0, this.camShake - dt * (0.55 + this.camShake * 2.2)); // trauma decay: big hits settle fast, small tremor lingers briefly (was linear, same rate for a bullet graze and an explosion)
+    Vehicle.wet = this.weather.wet;
+    for (const t of this.tracers) { if (t.life > 0) { t.life -= dt; if (t.life <= 0) t.line.visible = false;
+      else if (t.len) { t.prog = Math.min(t.len, (t.prog || 0) + (t.vel || 360) * dt); const tail = Math.max(0, t.prog - 7) / t.len, head = t.prog / t.len; // 7 m glowing segment travelling at projectile speed
+        const pos = t.line.geometry.attributes.position as THREE.BufferAttribute;
+        pos.setXYZ(0, t.x1! + (t.x2! - t.x1!) * tail, t.y1! + (t.y2! - t.y1!) * tail, t.z1! + (t.z2! - t.z1!) * tail);
+        pos.setXYZ(1, t.x1! + (t.x2! - t.x1!) * head, t.y1! + (t.y2! - t.y1!) * head, t.z1! + (t.z2! - t.z1!) * head); pos.needsUpdate = true; } } }
+    for (let i = this.pendingShots.length - 1; i >= 0; i--) { this.pendingShots[i].t -= dt; if (this.pendingShots[i].t <= 0) { this.pendingShots[i].fn(); this.pendingShots.splice(i, 1); } }
     const st = this.state;
     if (st !== 'paused' && st !== 'loading') advanceSig(dt);
     if (st === 'playing') {
       this.time += dt; this.save.playTime += dt;
       this.sky.update(dt, this.camera.position, this.player.vehicle ? _v.set(this.player.vehicle.x, 0, this.player.vehicle.z) : _v.set(this.player.x, 0, this.player.z), this.q.fogFar);
+      { // district atmosphere: fog + hemisphere tint shift per neighbourhood (subtle, readable)
+        const tint: Record<string, number> = { glass: 0x9fd4ee, lowrail: 0xf2c894, ironbell: 0xe8b98a, halberd: 0xbcd8a8, skyhook: 0xcdbcf2, pier: 0xaee6da, mixed: 0xcfe8b8 };
+        const d = districtAt(this.player.x, this.player.z);
+        const fog = this.scene.fog as THREE.Fog | null;
+        if (fog) fog.color.lerp(new THREE.Color(tint[d]), 0.16 * (1 - this.sky.night * 0.7));
+        this.hemi.color.lerp(new THREE.Color(tint[d]), 0.05);
+      }
       this.updatePlayer(dt);
       this.updateWorld(dt); this.updateSirenLights(this.stars > 0);
       this.missions.update(dt);
       this.updateWorldMission(dt);
-      if (last) { this.updateCamera(dt); this.ui.updateHUD(dt); }
+      if (last) { if (this.cinema.active && !this.cinema.returning) this.cinema.end(); if (!(this.cinema.returning && this.cinema.update(dt))) this.updateCamera(dt); this.ui.updateHUD(dt); } // cutscene hands back with a blend
     } else {
       if (st === 'menu') this.menuWorld(dt);
       if (st !== 'paused') this.updateSirenLights(false);
       this.sky.update(st === 'loading' ? 0 : dt * (st === 'menu' ? 1.2 : 0.3), this.camera.position, _v.set(this.player.x, 0, this.player.z), this.q.fogFar);
       if (st === 'menu') this.menuTour(dt); else if (!((st === 'dialogue' || st === 'result') && this.cinema.update(dt))) { this.cinema.active && st !== 'dialogue' && st !== 'result' && this.cinema.end(); this.orbitCamera(dt); }
       if (st === 'dead') { this.deadT += dt; this.animateOnly(dt); if (this.deadT > 2.8) this.respawn(); }
-      else if (st === 'dialogue' || st === 'result') this.animateOnly(dt * 0.3);
+      else if (st === 'dialogue' || st === 'result') this.animateOnly(dt); // full-speed acting/traffic behind the scene, not slow-mo
       else if (st === 'menu' || st === 'paused') { if (st === 'menu') this.animateOnly(dt * 0.5); }
     }
     const wdt = st === 'loading' ? 0 : dt;
     this.weather.update(wdt, this.camera.position, performance.now() / 1000, this.renderer.domElement.height);
     this.audio.ambience(this.weather.rain, this.sky.night, clamp((this.player.z - (HALF - 70)) / 90, 0, 1), !!this.player.vehicle);
-    this.audio.setMusicMode(st === 'menu' || st === 'loading' ? 'menu' : st === 'playing' && this.stars >= 2 ? 'chase' : 'game');
+    this.audio.setListener(this.player.x, this.player.z, this.camYaw);
+    this.audio.setMusicMode(st === 'menu' || st === 'loading' ? 'menu' : st === 'dialogue' || st === 'result' ? 'cinema' : st === 'playing' && this.stars >= 2 ? 'chase' : 'game');
     this.sky.overcast = this.weather.overcast; this.sky.flash = this.weather.flash;
     this.env.update(dt, this.sky.envWeights);
     this.scene.environmentIntensity = this.sky.envIntensity;
@@ -549,7 +577,8 @@ export class Game {
     }
     this.lastHurt += dt;
     if (this.lastHurt > 7 && p.hp < p.maxHp) p.hp = Math.min(p.maxHp, p.hp + 2.2 * dt);
-    this.fireCd -= dt;
+    this.fireCd -= dt; this.bloom = Math.max(0, this.bloom - dt * 0.055); // bloom recovers over ~0.5-0.9 s
+    if (this.recoilRecover > 0.0001) { const rec = this.recoilRecover * Math.min(1, dt * 6.5); this.camPitch = clamp(this.camPitch + rec, -0.25, 1.15); this.recoilRecover -= rec; } // recoil recovery: crosshair settles back toward the aim point
 
     // weapon switching
     if (!veh) for (const [code, key] of WEAPON_KEYS) {
@@ -593,20 +622,53 @@ export class Game {
     let mx = sy * fwd + -cy * str, mz = cy * fwd + sy * str;
     const ml = Math.hypot(mx, mz);
     let speed = 0;
-    if (ml > 0.01) {
-      mx /= ml; mz /= ml;
-      speed = inp.key('ShiftLeft') || inp.key('ShiftRight') ? (armed ? 7 : 8.6) : armed ? 4 : 4.8;
-      p.moveBy(mx * speed * dt, mz * speed * dt, this.city);
-    }
+    // real-life speeds: jog ~3.4 m/s, sprint ~7.4 m/s (26.6 km/h); armed slightly slower; aiming = deliberate 1.9 m/s walk
+    const wantSprint = (inp.key('ShiftLeft') || inp.key('ShiftRight')) && ml > 0.01 && !inp.rmb;
+    if (wantSprint && !this.exhausted && p.y <= 0.001) { this.stamina = Math.max(0, this.stamina - 11 * dt); this.stamDelay = 1; if (this.stamina <= 0) { this.exhausted = true; this.hint('Out of breath — ease off to recover.'); } }
+    else { this.stamDelay -= dt; if (this.stamDelay <= 0) this.stamina = Math.min(100, this.stamina + 18 * dt); if (this.exhausted && this.stamina > 25) this.exhausted = false; }
+    const sprinting = wantSprint && !this.exhausted;
+    const targetSpeed = ml > 0.01 ? (armed && inp.rmb ? 1.9 : sprinting ? (armed ? 6.4 : 7.4) : armed ? 3.0 : 3.4) : 0;
+    if (ml > 0.01) { mx /= ml; mz /= ml; }
+    const tvx = mx * targetSpeed, tvz = mz * targetSpeed;
+    // human accel: ~8.5 m/s^2 from a standstill (sprint reached in ~0.9 s), firmer plant-and-turn when reversing direction,
+    // ~12 m/s^2 braking to a stop over a couple of steps, weak air control
+    const reversing = (this.pvx * mx + this.pvz * mz) < -0.5;
+    const accel = p.y > 0.001 ? 3.2 : targetSpeed > 0 ? (reversing ? 13 : 8.5) : 12;
+    const dvx = tvx - this.pvx, dvz = tvz - this.pvz, dv = Math.hypot(dvx, dvz), maxDv = accel * dt;
+    if (dv > maxDv && dv > 0) { this.pvx += dvx / dv * maxDv; this.pvz += dvz / dv * maxDv; } else { this.pvx = tvx; this.pvz = tvz; }
+    if (Math.abs(this.pvx) > 0.001 || Math.abs(this.pvz) > 0.001) { const ox2 = p.x, oz2 = p.z; p.moveBy(this.pvx * dt, this.pvz * dt, this.city);
+      if (dt > 1e-5) { const axv = (p.x - ox2) / dt, azv = (p.z - oz2) / dt; if (Math.abs(axv) < Math.abs(this.pvx) * 0.92) this.pvx = axv; if (Math.abs(azv) < Math.abs(this.pvz) * 0.92) this.pvz = azv; } } // contact removes into-wall momentum: clean wall slide, no stored push
+    speed = Math.hypot(this.pvx, this.pvz);
     this.playerSpeed = speed;
     const wantYaw = armed ? this.camYaw : ml > 0.01 ? Math.atan2(mx, mz) : p.yaw;
-    p.yaw += angleDiff(p.yaw, wantYaw) * Math.min(1, dt * (armed ? 16 : 11));
-    // jump / gravity
+    // turn rate falls with speed (sprint turning radius ~2.2 m); aiming stays responsive
+    const maxTurn = (armed ? 9 : clamp(7.5 - speed * 0.55, 3.3, 7.5)) * dt; p.yaw += clamp(angleDiff(p.yaw, wantYaw), -maxTurn, maxTurn);
+    // jump / gravity (vy 5.4 m/s, g 13.5 m/s^2: ~1.08 m apex, ~0.8 s airtime) with coyote time, input buffering and variable height
     const onGround = p.y <= 0.001;
-    if (inp.was('Space') && onGround) { p.vy = 7.6; }
-    p.vy -= 24 * dt; p.y += p.vy * dt; if (p.y < 0) { p.y = 0; p.vy = 0; }
+    this.coyoteT = onGround ? 0.1 : Math.max(0, this.coyoteT - dt);
+    this.jumpBufT = inp.was('Space') ? 0.12 : Math.max(0, this.jumpBufT - dt);
+    if (this.jumpBufT > 0 && (onGround || this.coyoteT > 0)) { p.vy = 5.25; this.jumpBufT = 0; this.coyoteT = 0; this.jumpCut = false; }
+    if (!inp.key('Space') && p.vy > 2.3 && !this.jumpCut) { p.vy = 2.3; this.jumpCut = true; } // release early = short hop
+    const fallV = p.vy;
+    p.vy -= (p.vy > 0 ? 12.6 : 16.5) * dt; // asymmetric gravity: ~1.09 m apex, weighted fall (lands ~6.0 m/s) instead of floaty symmetric arc
+    p.y += p.vy * dt;
+    if (p.y <= 0) {
+      p.y = 0;
+      if (fallV < -3) { p.landK = clamp((-fallV - 3) / 5.5, 0.15, 1); if (fallV < -7.5) this.camShake = Math.max(this.camShake, 0.12);
+        const keep = 1 - clamp((-fallV - 5) * 0.06, 0, 0.5); this.pvx *= keep; this.pvz *= keep; // hard landing kills horizontal momentum
+        if (fallV < -9) this.hurtPlayer(Math.min(45, (-fallV - 9) * 5)); } // fall damage past ~3 m drop (vy 9 m/s); a normal jump lands at 5.4
+      p.vy = 0;
+    }
     p.aimPitch = clamp(-(this.camPitch - 0.25) * 0.55, -0.5, 0.7);
+    // melee: F (or LMB unarmed) — 0.14 s windup, contact at 0.14-0.24 s, 0.52 s total, 18 stamina, alternating arms
+    this.meleeCd -= dt;
+    if ((inp.was('KeyF') || (!armed && inp.lmb)) && this.meleeCd <= 0 && this.stamina >= 18 && p.y <= 0.001) {
+      this.meleeCd = 0.52; this.meleeHitT = 0.14; this.stamina -= 18; this.stamDelay = 1; p.meleeT = 0; p.meleeSide = -p.meleeSide; this.audio.meleeSwing();
+      this.pvx += Math.sin(p.yaw) * 1.7; this.pvz += Math.cos(p.yaw) * 1.7; // step-in: body weight travels with the strike (whiffing still carries you forward)
+    }
+    if (this.meleeHitT >= 0) { this.meleeHitT -= dt; if (this.meleeHitT < 0) this.meleeHit(armed); }
     p.animate(dt, speed, armed && (inp.rmb || inp.lmb || this.fireCd > -0.6));
+    { const si = Math.floor(p.phase / Math.PI); if (si !== this.lastStepIdx) { this.lastStepIdx = si; if (p.y <= 0.001 && speed > 0.6) this.audio.footstep(Math.min(1, speed / 6.5), this.weather.wet); } }
     // shooting
     if (armed && inp.lmb && this.fireCd <= 0) this.fireWeapon();
   }
@@ -614,13 +676,24 @@ export class Game {
   camDebug = false; private camYawPrev = 0; private camPushLat = 0; private camPushAlong = 0; private camPropX = 0; private camPropZ = 0; private camH = new Float32Array(CAM_H_MAX);
   /** last player bullet result (tests / debug): what stopped it */
   lastShot: { t: number; kind: string | null } = { t: 0, kind: null };
+  private meleeHit(armed: boolean) {
+    const p = this.player; let best: Actor | null = null, bd = 1.9;
+    for (const a of this.actors) { if (a.dead || a.vehicle) continue; const dx = a.x - p.x, dz = a.z - p.z, d = Math.hypot(dx, dz);
+      if (d < bd && (dx * Math.sin(p.yaw) + dz * Math.cos(p.yaw)) / (d || 1) > 0.35) { bd = d; best = a; } } // 1.9 m reach, ~70 deg arc
+    if (best) { const closing = clamp(this.playerSpeed * 0.35, 0, 1.6); this.damageActor(best, (armed ? 12 : 18) + closing * 3, true, p.x, p.z, 3.2 + closing); this.audio.meleeHit(); this.camShake = Math.max(this.camShake, 0.08 + closing * 0.03); } // a running strike lands harder than a standing one
+  }
   private fireWeapon() {
     const p = this.player; const w = WEAPONS[p.weapon!]; if (!w) return;
     this.fireCd = w.rate;
     this.camera.updateMatrixWorld();
     const origin = _v.copy(this.camera.position);
     const dir = this.camera.getWorldDirection(_v2).clone();
-    dir.x += (Math.random() - 0.5) * w.spread; dir.y += (Math.random() - 0.5) * w.spread; dir.z += (Math.random() - 0.5) * w.spread; dir.normalize();
+    // spread: base x (aimed 0.55 / hip 1.7) + movement + airborne + accumulated bloom; breathing sway on top (matches actor pose)
+    const aiming = this.input.rmb;
+    const sp = w.spread * (aiming ? 0.55 : 1.7) + this.playerSpeed * 0.0035 + (p.y > 0.05 ? 0.02 : 0) + this.bloom;
+    const g1 = (Math.random() + Math.random() - 1), g2 = (Math.random() + Math.random() - 1); // triangular, centre-weighted
+    dir.x += g1 * sp + Math.sin(this.time * 1.35) * 0.0016; dir.y += g2 * sp + Math.sin(this.time * 2.7 + 1.3) * 0.0011; dir.z += (Math.random() + Math.random() - 1) * sp; dir.normalize();
+    this.bloom = Math.min(0.05, this.bloom + w.bloom);
     const ox = origin.x, oy = origin.y, oz = origin.z;
     let bestT = w.range; let hitA: Actor | null = null; let hitV: Vehicle | null = null;
     const tb = this.city.rayHitShot(ox, oy, oz, dir.x, dir.y, dir.z, w.range); if (tb < bestT) bestT = tb; const hitKind = tb < w.range ? this.city.shotKind : null;
@@ -646,16 +719,19 @@ export class Game {
     }
     const hx = ox + dir.x * bestT, hy = oy + dir.y * bestT, hz = oz + dir.z * bestT;
     const mz = p.model.gun?.getObjectByName('muzzle'); if (mz) { mz.updateWorldMatrix(true, false); mz.getWorldPosition(_v2); } else p.model.gunHolder.getWorldPosition(_v2);
-    this.tracer(_v2.x, _v2.y, _v2.z, hx, hy, hz, w.color);
-    p.recoil = 1; this.camShake = Math.max(this.camShake, 0.07); this.camPitch = clamp(this.camPitch - 0.006, -0.25, 1.15);
+    this.tracer(_v2.x, _v2.y, _v2.z, hx, hy, hz, w.color, w.vel);
+    p.recoil = Math.max(p.recoil, w.kick); p.recoilV = Math.min(8.5, p.recoilV + w.kick * 6); this.camShake = Math.max(this.camShake, 0.05 * w.kick);
+    const climb = 0.007 * w.kick * clamp(1 - this.bloom * 6, 0.45, 1); // climb saturates as bloom builds (sustained fire walks, doesn't rocket skyward)
+    this.camPitch = clamp(this.camPitch - climb, -0.25, 1.15); this.recoilRecover += climb * 0.65; this.camYaw += (Math.random() - 0.5) * 0.004 * w.kick; // muzzle climb + slight lateral walk, 65% eases back
     this.audio.shot(p.weapon!);
     this.peds.panic(p.x, p.z, 38, 5);
-    if (hitA) {
-      this.damageActor(hitA, w.dmg, true, p.x, p.z); this.audio.hit();
-    } else if (hitV) {
-      hitV.damage(w.dmg * 0.6); this.particles.sparks(hx, hy, hz, 6); this.audio.hit();
-      if (hitV.team === 'police') this.addHeat(0.35);
-    } else if (bestT < w.range) this.particles.sparks(hx, hy, hz, 5);
+    const fallK = bestT <= w.fall[0] ? 1 : bestT >= w.fall[1] ? w.fall[2] : 1 - (1 - w.fall[2]) * (bestT - w.fall[0]) / (w.fall[1] - w.fall[0]);
+    const impact = () => {
+      if (hitA && !hitA.dead) { this.damageActor(hitA, w.dmg * fallK, true, p.x, p.z, clamp(w.dmg * fallK * 0.05, 0.4, 2.4)); this.audio.hit(); }
+      else if (hitV && !hitV.destroyed) { hitV.damage(w.dmg * 0.6 * fallK); this.particles.sparks(hx, hy, hz, 6); this.audio.hit(); if (hitV.team === 'police') this.addHeat(0.35); }
+      else if (bestT < w.range) this.particles.sparks(hx, hy, hz, 5);
+    };
+    const travel = bestT / w.vel; if (travel > 0.03) this.pendingShots.push({ t: travel, fn: impact }); else impact(); // bullet travel: 360 m/s pistol, 130 m/s arc
     this.lastShot = { t: bestT, kind: hitA ? 'actor' : hitV ? 'vehicle' : bestT < w.range ? (hitKind ?? 'world') : null };
   }
 
@@ -721,8 +797,7 @@ export class Game {
         const dx = a.x - v.x, dz = a.z - v.z; if (Math.abs(dx) > 5 || Math.abs(dz) > 5) continue;
         const lz = dx * fx + dz * fz, lx = dx * rx + dz * rz;
         if (Math.abs(lz) < v.length / 2 + 0.4 && Math.abs(lx) < v.width / 2 + 0.4 && a.y < 1.2) {
-          a.hurtT = 0.6; this.damageActor(a, v.speed * 4.5, byPlayer, v.x, v.z);
-          a.x += fx * 1.2; a.z += fz * 1.2; if (byPlayer) { this.particles.sparks(a.x, 1, a.z, 4); this.camShake = Math.max(this.camShake, 0.2); }
+          a.hurtT = 0.6; this.damageActor(a, v.speed * 4.5, byPlayer, v.x, v.z, Math.min(8.5, v.speed * 0.6)); a.vy = Math.max(a.vy, Math.min(4.5, v.speed * 0.22)); if (byPlayer) { this.particles.sparks(a.x, 1, a.z, 4); this.camShake = Math.max(this.camShake, 0.2); }
         }
       }
       const p = this.player;
@@ -730,7 +805,7 @@ export class Game {
         const dx = p.x - v.x, dz = p.z - v.z;
         if (Math.abs(dx) < 5 && Math.abs(dz) < 5) {
           const lz = dx * fx + dz * fz, lx = dx * rx + dz * rz;
-          if (Math.abs(lz) < v.length / 2 + 0.4 && Math.abs(lx) < v.width / 2 + 0.4 && p.hurtT <= 0) { p.hurtT = 0.8; this.hurtPlayer(Math.min(40, v.speed * 2.2)); p.x += fx * 1.5; p.z += fz * 1.5; }
+          if (Math.abs(lz) < v.length / 2 + 0.4 && Math.abs(lx) < v.width / 2 + 0.4 && p.hurtT <= 0) { p.hurtT = 0.8; this.hurtPlayer(Math.min(40, v.speed * 2.2), v.x, v.z); this.pvx += fx * Math.min(8, v.speed * 0.55); this.pvz += fz * Math.min(8, v.speed * 0.55); p.vy = Math.max(p.vy, Math.min(4, v.speed * 0.2)); }
         }
       }
     }
@@ -768,11 +843,20 @@ export class Game {
           b.x -= nx * pen * (ma / tot) * 0.6; b.z -= nz * pen * (ma / tot) * 0.6;
           const vrel = (a.vx - b.vx) * nx + (a.vz - b.vz) * nz;
           if (vrel < 0) {
-            const j2 = (-(1 + 0.3) * vrel) / (1 / ma + 1 / mb);
+            // crumpling cars: restitution 0.12 (was 0.3, too bouncy), plus tangential friction so sideswipes scrub speed and
+            // off-centre hits spin both cars instead of sliding through each other like billiard balls
+            const j2 = (-(1 + 0.12) * vrel) / (1 / ma + 1 / mb);
             a.vx += (j2 / ma) * nx; a.vz += (j2 / ma) * nz; b.vx -= (j2 / mb) * nx; b.vz -= (j2 / mb) * nz;
+            const tx2 = -nz, tz2 = nx, vtRel = (a.vx - b.vx) * tx2 + (a.vz - b.vz) * tz2;
+            const jt = clamp(-vtRel / (1 / ma + 1 / mb), -0.45 * j2, 0.45 * j2); // friction impulse capped at mu * normal impulse
+            a.vx += (jt / ma) * tx2; a.vz += (jt / ma) * tz2; b.vx -= (jt / mb) * tx2; b.vz -= (jt / mb) * tz2;
+            const spin = (v: Vehicle, s: number, jx: number, jz: number) => { const fx2 = Math.sin(v.heading), fz2 = Math.cos(v.heading); v.yawVel = clamp(v.yawVel + (s * v.offset * (fz2 * jx - fx2 * jz) * 2.2) / (v.phys.mass * v.length), -1.1, 1.1); };
+            spin(a, sa, (j2 * nx + jt * tx2) / ma, (j2 * nz + jt * tz2) / ma);
+            spin(b, sb, -(j2 * nx + jt * tx2) / mb, -(j2 * nz + jt * tz2) / mb);
             worst = Math.max(worst, -vrel);
           }
         }
+        for (const v of [a, b]) { const fx3 = Math.sin(v.heading), fz3 = Math.cos(v.heading); v.fs = v.vx * fx3 + v.vz * fz3; v.ls = v.vx * -fz3 + v.vz * fx3; }
         if (worst > 5 && a.hitCool <= 0 && b.hitCool <= 0) {
           a.damage((worst - 5) * 1.4 * (b.phys.mass / a.phys.mass)); b.damage((worst - 5) * 1.4 * (a.phys.mass / b.phys.mass));
           a.hitCool = b.hitCool = 0.35;
@@ -826,7 +910,7 @@ export class Game {
     const poi = POIS[m.start];
     this.startBeam.position.set(poi.x, 0, poi.z);
     this.markers = [...this.markers.filter((k) => k.kind !== 'start'), { x: poi.x, z: poi.z, kind: 'start', label: `${m.id} ${m.title}` }];
-    this.objective.title = `Next: ${m.id} ${m.title}`; this.objective.text = `Go to ${poi.name}`; this.objective.timer = null; this.objective.extra = '';
+    this.objective.title = `Next: ${m.id} ${m.title}`; this.objective.text = `Go to ${this.nameText(poi.name)}`; this.objective.timer = null; this.objective.extra = '';
     const p = this.player;
     if (this.missionCooldown <= 0 && Math.hypot(p.x - poi.x, p.z - poi.z) < 8) this.missions.startFlow(m, true);
   }
@@ -884,14 +968,14 @@ export class Game {
     const rawX = veh ? p.x + (veh.x - p.x) * dk : p.x, rawZ = veh ? p.z + (veh.z - p.z) * dk : p.z;
     if (!this.camTInit) { this.camT.set(rawX, p.y, rawZ); this.camTInit = true; this.camTY = p.y; }
     const vSpeed = veh ? veh.speed : 0;
-    const lag = 18 + ((7 - Math.min(3.5, vSpeed * 0.08)) - 18) * dk;
+    const lag = 18 + ((10 - Math.min(3, vSpeed * 0.05)) - 18) * dk; // driving target trails ~v/lambda (<=5 m at 35 m/s, was ~10 m)
     this.camT.x = damp(this.camT.x, rawX, lag, dt); this.camT.z = damp(this.camT.z, rawZ, lag, dt);
     if (Math.hypot(this.camT.x - rawX, this.camT.z - rawZ) > 6) this.camT.set(rawX, p.y, rawZ);
     this.camTY = damp(this.camTY, p.y * (1 - dk), 10, dt);            // jumps / landings move the target softly
-    const tx = this.camT.x, tz = this.camT.z, ty = 1.5 * dk + (this.camTY + 1.55) * (1 - dk);
+    const tx = this.camT.x, tz = this.camT.z, ty = 1.5 * dk + (this.camTY + 1.55 - p.landK * 0.07) * (1 - dk); // landing dip follows the knees
     const hasW = !!p.weapon;
-    const footDist = (hasW ? 3.8 : 5.2) + (2.4 - (hasW ? 3.8 : 5.2)) * this.aimK;
-    const driveDist = veh ? 8.2 + vSpeed * 0.09 + (veh.kind === 'truck' || veh.kind === 'armored' || veh.kind === 'van' ? 2.5 : 0) + (veh.fs < -2 ? 0.8 : 0) : 8.2;
+    const footDist = (hasW ? 4.0 : 5.0) + (2.4 - (hasW ? 4.0 : 5.0)) * this.aimK;
+    const driveDist = veh ? 7.6 + vSpeed * 0.11 + (veh.kind === 'truck' || veh.kind === 'armored' || veh.kind === 'van' ? 2.5 : 0) + (veh.fs < -2 ? 0.8 : 0) : 8.2;
     let want = footDist + (driveDist - footDist) * dk;
     const footSh = (hasW ? 0.75 : 0.35) + (1.0 - (hasW ? 0.75 : 0.35)) * this.aimK;
     // driving: stay behind the car (reverse does NOT flip the camera); slowly recentre when the mouse is idle
@@ -991,8 +1075,9 @@ export class Game {
     const tight = clamp((2.3 - dist) / 1.0, 0, 1);               // backed against a wall: rise a little and look down at the hero instead of clipping into his head
     const sh = this.camShake; const tt = performance.now() / 1000;
     const cx0 = ox + dx * dist, cz0 = oz + dz * dist;
-    let cx = cx0 + Math.sin(tt * 47) * sh * 0.3, cz = cz0 + Math.cos(tt * 41) * sh * 0.3;
-    const cy = Math.max(0.55, ty + dy * dist + this.camLift + tight * 0.7 + Math.sin(tt * 53) * sh * 0.3);
+    const shA = sh * (0.35 + 0.65 * sh) * 0.26; // trauma^~2 amplitude: small shakes stay subtle, explosions still punch (was linear 0.3 m at 7.5 Hz = jitter)
+    let cx = cx0 + (Math.sin(tt * 31) + 0.55 * Math.sin(tt * 53 + 1.7)) * shA, cz = cz0 + (Math.cos(tt * 27) + 0.55 * Math.sin(tt * 47 + 0.6)) * shA;
+    const cy = Math.max(0.55, ty + dy * dist + this.camLift + tight * 0.7 + (Math.sin(tt * 37 + 2.1) + 0.5 * Math.sin(tt * 61)) * shA);
     { // lens vs. BUILDINGS: the push-out component ALONG the view is applied at once (hard guarantee), the SIDEWAYS component is damped (a hard sideways shove swings the view)
       const px0 = cx, pz0 = cz, c = this.city.collideCircle(cx, cz, 0.45, true, cy, 1); const pxd = c.x - px0, pzd = c.z - pz0, inv = 1 / Math.max(0.2, cp);
       const ux = dx * inv, uz = dz * inv, along = pxd * ux + pzd * uz, lat = -pxd * uz + pzd * ux;
@@ -1010,15 +1095,18 @@ export class Game {
     }
     this.camera.position.set(cx, cy, cz);
     // the view direction is the CONTROL direction: lens displacement (push-out, shake) slides the camera, it never swings the view (no yaw snaps at close range)
-    this.camera.lookAt(ox + (cx - cx0), ty + 0.1 - 0.4 * dk - tight * 0.25, oz + (cz - cz0));
-    const steer = veh ? veh.ctrl.steer : 0;
-    this.camRoll = damp(this.camRoll, (clamp(-steer * Math.min(1, vSpeed / 25) * 0.025, -0.03, 0.03)) * dk + Math.sin(tt * 38) * sh * 0.018, 8, dt);
+    // look-ahead: aim the lens up the road by up to 2.8 m at speed so corners/braking zones are readable earlier
+    const la = veh ? clamp(vSpeed * 0.09, 0, 2.8) * dk : 0;
+    const laSide = veh ? clamp(-veh.loadLat * 0.055, -0.55, 0.55) * dk : 0; // glance into the corner with lateral load
+    this.camera.lookAt(ox + (cx - cx0) + (veh ? Math.sin(veh.heading) * la + Math.cos(veh.heading) * laSide : 0), ty + 0.1 - 0.4 * dk - tight * 0.25, oz + (cz - cz0) + (veh ? Math.cos(veh.heading) * la - Math.sin(veh.heading) * laSide : 0));
+    // roll follows actual lateral load (m/s^2), not raw steer input, so it builds with weight transfer and settles in a slide
+    this.camRoll = damp(this.camRoll, (veh ? clamp(-veh.loadLat * 0.004, -0.035, 0.035) : 0) * dk + Math.sin(tt * 29) * sh * (0.35 + 0.65 * sh) * 0.02, 6, dt);
     this.camera.rotateZ(this.camRoll);
     const sprintK = clamp((p.animSpeed - 4.2) / 2.2, 0, 1) * (1 - dk) * (p.dead ? 0 : 1);
-    const footFov = 65 + (46 - 65) * this.aimK + 5 * sprintK * (1 - this.aimK);
-    const driveFov = 62 + Math.min(24, vSpeed * 0.42);
+    const footFov = 65 + (46 - 65) * this.aimK + 4 * sprintK * (1 - this.aimK);
+    const driveFov = 62 + 13 * (1 - Math.exp(-vSpeed / 28)); // saturating speed FOV: ~72 deg at 38 m/s, ~73 at 56 (was 76/82, too distorted)
     const targetFov = footFov + (driveFov - footFov) * dk;
-    this.camera.fov = damp(this.camera.fov, targetFov, 5, dt); this.camera.updateProjectionMatrix();
+    this.camera.fov = damp(this.camera.fov, targetFov, targetFov > this.camera.fov ? 2.2 : 3.5, dt); this.camera.updateProjectionMatrix(); // widen slowly, narrow quicker: no FOV pumping
     const ci = this.camInfo; ci.dist = dist; ci.limit = limit; ci.shoulder = shoulder; ci.lift = this.camLift; ci.vehBlock = !!vb; ci.driveK = dk; ci.clip = false; ci.src = src;
   }
 

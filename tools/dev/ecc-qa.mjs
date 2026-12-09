@@ -1,0 +1,20 @@
+import puppeteer from 'puppeteer-core'; import { preview } from 'vite'; import fs from 'node:fs';
+const out=process.argv[2]||'screenshots/ecc-qa'; fs.mkdirSync(out,{recursive:true});
+const chrome=process.env.CHROME_PATH||'/home/hatch/.cache/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-linux64/chrome-headless-shell';
+const server=await preview({root:process.cwd(),preview:{port:4197,host:'127.0.0.1',strictPort:true}});
+const browser=await puppeteer.launch({executablePath:chrome,headless:'new',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'],defaultViewport:{width:1280,height:720}});
+const page=await browser.newPage(); const errs=[]; page.on('pageerror',e=>errs.push(e.message)); page.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+await page.evaluateOnNewDocument(()=>{try{localStorage.setItem('cinderlight-run-settings-v1',JSON.stringify({quality:'medium',post:true,sens:1,music:0,sfx:0,fps:true,weather:'clear',cutscenes:true}))}catch{}});
+await page.goto('http://127.0.0.1:4197/?debug=1'); await page.waitForFunction(()=>window.__game?.state==='menu',{timeout:180000});
+const shot=async n=>{await new Promise(r=>setTimeout(r,350));await page.screenshot({path:`${out}/${n}.png`});console.log(n)};
+await page.evaluate(()=>{const g=window.__game;g.manual=true;g.advance(1);}); await shot('01-menu');
+await page.evaluate(()=>{const g=window.__game;g.startNewGame();g.god=true;g.advance(2.5,1/30);}); await shot('02-cutscene');
+await page.evaluate(()=>{const g=window.__game;let n=0;while(g.state==='dialogue'&&n++<30)g.ui.nextLine();g.settings.cutscenes=false;g.setTimeOfDay(15.5);g.sky.frozen=true;g.setWeather('clear');g.placePlayerAt(-400,-560);g.player.yaw=0;g.advance(1.5,1/30);});
+const cam=async(name,dist,hy,fov,yaw,tgtY)=>{await page.evaluate((dist,hy,fov,yaw,tgtY)=>{const g=window.__game,V=g.camera.position.constructor,p=g.player;g.camera.position.set(p.x+Math.sin(yaw)*dist,hy,p.z+Math.cos(yaw)*dist);g.camera.lookAt(new V(p.x,tgtY,p.z));g.camera.fov=fov;g.camera.updateProjectionMatrix();g.render();},dist,hy,fov,yaw,tgtY);await shot(name);};
+await cam('03-ryan-face',0.85,1.69,30,0,1.67); await cam('04-ryan-body',3.2,1.35,36,0.35,0.95);
+const places=[['05-downtown',60,-20],['06-oldtown',-360,-280],['07-beach',40,600],['08-port',440,200],['09-residential',240,-440]];
+for(const [name,x,z] of places){await page.evaluate((x,z)=>{const g=window.__game;g.placePlayerAt(x,z);g.camYaw=0.7;g.camPitch=0.32;g.advance(1.2,1/30);},x,z);await shot(name);}
+await page.evaluate(()=>{const g=window.__game;g.setTimeOfDay(21.5);g.setWeather('rain');g.placePlayerAt(60,40);g.advance(1.5,1/30);}); await shot('10-night-rain-hud');
+const info=await page.evaluate(()=>({state:window.__game.state,district:window.__game.districtName,player:{x:window.__game.player.x,z:window.__game.player.z}}));
+console.log('INFO',JSON.stringify(info)); console.log('ERRORS',JSON.stringify(errs));
+await browser.close(); await server.close();

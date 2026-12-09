@@ -1,0 +1,11 @@
+import puppeteer from 'puppeteer-core'; import { preview } from 'vite'; import fs from 'node:fs';
+const out=process.argv[2]; fs.mkdirSync(out,{recursive:true});
+const server=await preview({root:process.cwd(),preview:{port:4196,host:'127.0.0.1',strictPort:true}});
+const browser=await puppeteer.launch({executablePath:process.env.CHROME_PATH,headless:'new',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'],defaultViewport:{width:1280,height:720}});
+const page=await browser.newPage(); const errs=[]; page.on('pageerror',e=>errs.push(e.message));
+await page.evaluateOnNewDocument(()=>{try{localStorage.setItem('cinderlight-run-settings-v1',JSON.stringify({quality:'medium',post:true,sens:1,music:0,sfx:0,fps:false,weather:'clear',cutscenes:false}))}catch{}});
+await page.goto('http://127.0.0.1:4196/?debug=1'); await page.waitForFunction(()=>window.__game?.state==='menu',{timeout:180000});
+await page.evaluate(()=>{const g=window.__game;g.manual=true;g.startNewGame();g.god=true;let n=0;while(g.state==='dialogue'&&n++<20)g.ui.nextLine();g.settings.cutscenes=false;g.advance(0.5);g.setTimeOfDay?.(15.5);g.sky.frozen=true;g.setWeather('clear');g.player.vehicle&&g.exitVehicle(true);g.placePlayerAt(-400,-560);g.player.yaw=0;g.advance(1.5,1/30);});
+const cam=async(name,dist,hy,fov,yaw,tgtY)=>{await page.evaluate((dist,hy,fov,yaw,tgtY)=>{const g=window.__game,V=g.camera.position.constructor,p=g.player;g.camera.position.set(p.x+Math.sin(yaw)*dist,hy,p.z+Math.cos(yaw)*dist);g.camera.lookAt(new V(p.x,tgtY,p.z));g.camera.fov=fov;g.camera.updateProjectionMatrix();g.render();},dist,hy,fov,yaw,tgtY);await new Promise(r=>setTimeout(r,300));await page.screenshot({path:`${out}/${name}.png`});console.log(name);};
+await cam('c_face',0.85,1.69,30,0,1.67); await cam('c_body',3.2,1.35,36,0.35,0.95);
+console.log('errors',errs); await browser.close(); await server.close();

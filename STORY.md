@@ -6,11 +6,11 @@ An original story. Any resemblance to other games, brands or characters is coinc
 
 ## Main character
 
-**Kade Marrow**, age 29
+**Ryan**, age 29
 
 - **Personality:** Dry-humoured, stubbornly loyal, allergic to speeches. Talks to engines more gently than to people. Counts every favour owed and every favour given.
-- **Background:** Raised in Lowrail, the oldest district of Nova Kestrel, by a mechanic mother who died when the Glass Mile bought out her workshop. Kade became a night courier and wheelman for the Rustjaw Crew, a street-racing family that took him and his little sister Imra in when they had nothing.
-- **Motivation:** Imra signed a Glassline Syndicate loan to keep a medical-grade neural clinic open for the Lowrail kids. The debt is now 400,000 credits and the Syndicate wants Imra to 'work it off'. Kade will pay it, break it, or burn the whole tower down. Later he learns the Rustjaw Crew was sold out by someone he trusted, and that the Syndicate is just a customer of something far bigger.
+- **Background:** Raised in Lowrail, the oldest district of Nova Kestrel, by a mechanic mother who died when the Glass Mile bought out her workshop. Ryan became a night courier and wheelman for the Rustjaw Crew, a street-racing family that took him and his little sister Imra in when they had nothing.
+- **Motivation:** Imra signed a Glassline Syndicate loan to keep a medical-grade neural clinic open for the Lowrail kids. The debt is now 400,000 credits and the Syndicate wants Imra to 'work it off'. Ryan will pay it, break it, or burn the whole tower down. Later he learns the Rustjaw Crew was sold out by someone he trusted, and that the Syndicate is just a customer of something far bigger.
 
 ## The city: Nova Kestrel
 
@@ -27,16 +27,16 @@ A vertical, rain-polished sci-fi port city built on top of its own older ruins. 
 
 ## Factions
 
-- **Rustjaw Crew** - Street-racing family and Kade's home. Loyal on paper. Led by Orla Quill, who taught Kade to drive.
+- **Rustjaw Crew** - Street-racing family and Ryan's home. Loyal on paper. Led by Orla Quill, who taught Ryan to drive.
 - **Glassline Syndicate** - Corporate-crime empire run from Glassline Tower by Marguerite Vexley. Loans, leverage and clean suits.
 - **Civic Watch (NKPD)** - City police. Underpaid, over-armed, and happy to look away for the right invoice. Detective Sora Lind is the exception.
 - **Halberd Directive** - Private military contractor quietly buying the city's energy cores. Commanded by Colonel Tavish Ruun. Armoured walkers, black convoys, no warrants.
 
 ## Key cast
 
-- **Imra Marrow** - Kade's sister, clinic founder, signer of the debt.
-- **Orla Quill** - Rustjaw leader and Kade's mentor.
-- **Juno Park** - Rustjaw mechanic and Kade's best friend, voice in his ear.
+- **Imra** - Ryan's sister, clinic founder, signer of the debt.
+- **Orla Quill** - Rustjaw leader and Ryan's mentor.
+- **Juno Park** - Rustjaw mechanic and Ryan's best friend, voice in his ear.
 - **Marguerite Vexley** - Syndicate head, calm, always polite, never negotiates.
 - **Pell Ibarra** - Syndicate accountant who wants out.
 - **Det. Sora Lind** - Honest Civic Watch detective chasing the core trade.
@@ -44,7 +44,7 @@ A vertical, rain-polished sci-fi port city built on top of its own older ruins. 
 
 ## Locations (used as mission start points)
 
-- Kade's Loft
+- Ryan's Loft
 - Rustjaw Garage
 - Static Noodle Bar
 - Cinder Yard
@@ -61,15 +61,15 @@ A vertical, rain-polished sci-fi port city built on top of its own older ruins. 
 
 ## Story arc
 
-Kade drives for the Rustjaw Crew to pay down his sister Imra's Glassline loan (Ch 1-2), is pulled into Glassline work and learns Orla Quill leaked the crew (Ch 3-5), turns on both, allies with an honest detective under police pressure (Ch 6), discovers the Halberd Directive stealing energy cores for an orbital project (Ch 7-8), rescues Imra at the Skyhook (Ch 9) and burns the whole operation down in a final night run (Ch 10).
+Ryan drives for the Rustjaw Crew to pay down his sister Imra's Glassline loan (Ch 1-2), is pulled into Glassline work and learns Orla Quill leaked the crew (Ch 3-5), turns on both, allies with an honest detective under police pressure (Ch 6), discovers the Halberd Directive stealing energy cores for an orbital project (Ch 7-8), rescues Imra at the Skyhook (Ch 9) and burns the whole operation down in a final night run (Ch 10).
 
 ## Chapter 1: Dead Lane Debt
 
-_Kade learns how deep Imra's loan goes and takes the first dirty jobs to buy time._
+_Ryan learns how deep Imra's loan goes and takes the first dirty jobs to buy time._
 
 ### Mission 1.1 - Cold Start
 
-- **Start location:** Kade's Loft
+- **Start location:** Ryan's Loft
 - **Objective:** Walk to Rustjaw Garage, take a car and drive it to Static Noodle Bar.
 - **Success condition:** Arrive at Static Noodle Bar in a car.
 - **Fail condition:** Car destroyed or 150 seconds pass.
@@ -78,14 +78,14 @@ _Kade learns how deep Imra's loan goes and takes the first dirty jobs to buy tim
 
 **Dialogue (before):**
 
-> **Juno:** Kade! Garage, now. Orla has a job and the Syndicate has a deadline.
-> **Kade:** The Syndicate always has a deadline. I'm walking.
+> **Juno:** Ryan! Garage, now. Orla has a job and the Syndicate has a deadline.
+> **Ryan:** The Syndicate always has a deadline. I'm walking.
 > **Juno:** Walk fast. There's a loaner with your name on the plate.
 
 **Dialogue (after):**
 
 > **Orla:** Smooth driving. Sit. Eat. The collectors come at dusk.
-> **Kade:** Imra's debt. How bad?
+> **Ryan:** Imra's debt. How bad?
 > **Orla:** Four hundred thousand bad.
 
 ### Mission 1.2 - Late Fee
@@ -100,13 +100,13 @@ _Kade learns how deep Imra's loan goes and takes the first dirty jobs to buy tim
 **Dialogue (before):**
 
 > **Dex:** Glassline cores, scattered after a bad drop. Five of them. Grab them before the collectors.
-> **Kade:** Why do I smell a trap?
+> **Ryan:** Why do I smell a trap?
 > **Dex:** Because you're not stupid. Move anyway.
 
 **Dialogue (after):**
 
 > **Dex:** Clean pickup. Here, take this sidearm. Lowrail gets rough.
-> **Kade:** I'm a driver, not a gunman.
+> **Ryan:** I'm a driver, not a gunman.
 > **Dex:** Today you're both.
 
 ### Mission 1.3 - Warning Shot
@@ -114,24 +114,24 @@ _Kade learns how deep Imra's loan goes and takes the first dirty jobs to buy tim
 - **Start location:** Rustjaw Garage
 - **Objective:** Drive to Cinder Yard and take out three Glassline collectors.
 - **Success condition:** Eliminate all 3 collectors.
-- **Fail condition:** Kade is taken down.
+- **Fail condition:** Ryan is taken down.
 - **Reward:** $900
 - **Unlocks:** Chapter 2
 
 **Dialogue (before):**
 
 > **Juno:** Three Syndicate collectors are leaning on a scrapper at Cinder Yard. Send them home.
-> **Kade:** Send them home or send them to the hospital?
+> **Ryan:** Send them home or send them to the hospital?
 > **Juno:** Your call. Mine would be the first one.
 
 **Dialogue (after):**
 
 > **Scrapper:** They'll be back with more.
-> **Kade:** Then so will I.
+> **Ryan:** Then so will I.
 
 ## Chapter 2: Fast Money
 
-_Street racing pays better than collecting. Kade earns a seat at the Rustjaw table and the police take notice._
+_Street racing pays better than collecting. Ryan earns a seat at the Rustjaw table and the police take notice._
 
 ### Mission 2.1 - Midnight Qualifier
 
@@ -145,7 +145,7 @@ _Street racing pays better than collecting. Kade earns a seat at the Rustjaw tab
 **Dialogue (before):**
 
 > **Orla:** Qualifier. Six gates, one clock. Beat it and you race for the crew.
-> **Kade:** And if I miss?
+> **Ryan:** And if I miss?
 > **Orla:** Then you keep collecting for Glassline.
 
 **Dialogue (after):**
@@ -169,21 +169,21 @@ _Street racing pays better than collecting. Kade earns a seat at the Rustjaw tab
 **Dialogue (after):**
 
 > **Orla:** That's a Rustjaw win. The crew keeps what you earned.
-> **Kade:** Keep it. Put it on Imra's debt.
+> **Ryan:** Keep it. Put it on Imra's debt.
 
 ### Mission 2.3 - Burned Rubber
 
 - **Start location:** Static Noodle Bar
 - **Objective:** The police are on you. Lose two stars and reach the garage.
 - **Success condition:** Lose the heat and reach the garage.
-- **Fail condition:** Kade is busted or killed.
+- **Fail condition:** Ryan is busted or killed.
 - **Reward:** $1,800
 - **Unlocks:** Chapter 3
 
 **Dialogue (before):**
 
 > **Juno:** Cops were watching the race. Two stars on your tail. Lose them and get home.
-> **Kade:** Lovely.
+> **Ryan:** Lovely.
 
 **Dialogue (after):**
 
@@ -191,7 +191,7 @@ _Street racing pays better than collecting. Kade earns a seat at the Rustjaw tab
 
 ## Chapter 3: Glass Handshake
 
-_To pay Imra's debt, Kade works directly for Glassline and meets Marguerite Vexley._
+_To pay Imra's debt, Ryan works directly for Glassline and meets Marguerite Vexley._
 
 ### Mission 3.1 - Courier of Glass
 
@@ -205,12 +205,12 @@ _To pay Imra's debt, Kade works directly for Glassline and meets Marguerite Vexl
 **Dialogue (before):**
 
 > **Dex:** Vexley wants to meet the Rustjaw driver. Tower. Seventy seconds. She hates waiting.
-> **Kade:** I hate being summoned.
+> **Ryan:** I hate being summoned.
 > **Dex:** Be late and she'll hate you more.
 
 **Dialogue (after):**
 
-> **Vexley:** Punctual. I like punctual. Sit, Mr Marrow.
+> **Vexley:** Punctual. I like punctual. Sit, Ryan.
 > **Vexley:** Your sister's debt can shrink. Work for me.
 
 ### Mission 3.2 - Package Weight
@@ -225,57 +225,57 @@ _To pay Imra's debt, Kade works directly for Glassline and meets Marguerite Vexl
 **Dialogue (before):**
 
 > **Vexley:** Four data crates fell off a truck. Recover them. Deliver them to the Verrin Estate.
-> **Kade:** Why not send your own people?
+> **Ryan:** Why not send your own people?
 > **Vexley:** Because my people are on my payroll. You are on your sister's.
 
 **Dialogue (after):**
 
 > **Pell:** Heavy crates, light questions. Good.
-> **Pell:** Mr Marrow, if you ever need a way out... find me.
+> **Pell:** Ryan, if you ever need a way out... find me.
 
 ### Mission 3.3 - Bad Smile
 
 - **Start location:** Verrin Estate
 - **Objective:** Escort accountant Pell Ibarra to Pier Nine and survive the ambush.
 - **Success condition:** Pell reaches Pier Nine alive.
-- **Fail condition:** Pell dies or Kade dies.
+- **Fail condition:** Pell dies or Ryan dies.
 - **Reward:** $3,500
 - **Unlocks:** Chapter 4
 
 **Dialogue (before):**
 
 > **Pell:** Take me to Pier Nine. I have a boat and a reason to leave.
-> **Kade:** Who's shooting at us?
+> **Ryan:** Who's shooting at us?
 > **Pell:** Everyone with a loan.
 
 **Dialogue (after):**
 
-> **Pell:** You didn't have to do that. Thank you. Quill sold you out, Kade. Ask her about the Rustjaw run.
-> **Kade:** Quill? Say that again.
+> **Pell:** You didn't have to do that. Thank you. Quill sold you out, Ryan. Ask her about the Rustjaw run.
+> **Ryan:** Quill? Say that again.
 
 ## Chapter 4: Loyalty Tax
 
-_Rustjaw gets hit and Kade starts to doubt who is paying for the attacks._
+_Rustjaw gets hit and Ryan starts to doubt who is paying for the attacks._
 
 ### Mission 4.1 - Smoke at the Garage
 
 - **Start location:** Rustjaw Garage
 - **Objective:** Defend Rustjaw Garage against three waves of Syndicate raiders.
 - **Success condition:** Survive 60 seconds with the garage standing.
-- **Fail condition:** Garage integrity reaches 0 or Kade dies.
+- **Fail condition:** Garage integrity reaches 0 or Ryan dies.
 - **Reward:** $3,000
 - **Unlocks:** Mission 4.2
 
 **Dialogue (before):**
 
-> **Juno:** They're coming through the front gate! Kade, hold the garage!
-> **Kade:** How many?
+> **Juno:** They're coming through the front gate! Ryan, hold the garage!
+> **Ryan:** How many?
 > **Juno:** Enough!
 
 **Dialogue (after):**
 
 > **Orla:** You held the line. You always do.
-> **Kade:** Orla... did you tell Glassline about the run?
+> **Ryan:** Orla... did you tell Glassline about the run?
 > **Orla:** Don't be stupid, kid.
 
 ### Mission 4.2 - Rat Hunt
@@ -290,12 +290,12 @@ _Rustjaw gets hit and Kade starts to doubt who is paying for the attacks._
 **Dialogue (before):**
 
 > **Juno:** I found the leak. Little guy named Teo drives a grey coupe. He's heading to Hollis Manor.
-> **Kade:** Then I'll stop him on the way.
+> **Ryan:** Then I'll stop him on the way.
 
 **Dialogue (after):**
 
 > **Teo:** Okay, okay! Quill told me to! She said it was safe!
-> **Kade:** ...Quill.
+> **Ryan:** ...Quill.
 
 ### Mission 4.3 - Paper Trail
 
@@ -309,15 +309,15 @@ _Rustjaw gets hit and Kade starts to doubt who is paying for the attacks._
 **Dialogue (before):**
 
 > **Juno:** Ledger chips hidden around the manor. Take them all. Quill's name will be on them.
-> **Kade:** I hope I'm wrong.
+> **Ryan:** I hope I'm wrong.
 
 **Dialogue (after):**
 
-> **Juno:** ...You're not wrong, Kade.
+> **Juno:** ...You're not wrong, Ryan.
 
 ## Chapter 5: Betrayal Protocol
 
-_Orla Quill's betrayal is real. Kade splits from Rustjaw and is hunted by everyone._
+_Orla Quill's betrayal is real. Ryan splits from Rustjaw and is hunted by everyone._
 
 ### Mission 5.1 - Empty Seat
 
@@ -330,13 +330,13 @@ _Orla Quill's betrayal is real. Kade splits from Rustjaw and is hunted by everyo
 
 **Dialogue (before):**
 
-> **Kade:** Orla, meet me at Pier Nine. We need to talk.
+> **Ryan:** Orla, meet me at Pier Nine. We need to talk.
 > **Orla:** (static) Come alone.
 
 **Dialogue (after):**
 
 > **Orla:** They offered to clear the debt. I thought I could keep all of you safe.
-> **Kade:** You sold Rustjaw, Orla. You sold me.
+> **Ryan:** You sold Rustjaw, Orla. You sold me.
 > **Orla:** I sold the past to buy a future.
 
 ### Mission 5.2 - Two Faced
@@ -344,19 +344,19 @@ _Orla Quill's betrayal is real. Kade splits from Rustjaw and is hunted by everyo
 - **Start location:** Pier Nine
 - **Objective:** Fight through Verrin Estate guards to reach Vexley's lockbox.
 - **Success condition:** Eliminate the guards.
-- **Fail condition:** Kade is taken down.
+- **Fail condition:** Ryan is taken down.
 - **Reward:** $4,500
 - **Unlocks:** Mission 5.3
 
 **Dialogue (before):**
 
 > **Pell:** Vexley's lockbox is in the Verrin Estate. Your debt file is in it.
-> **Kade:** Guards?
+> **Ryan:** Guards?
 > **Pell:** Six. Bring a bigger gun.
 
 **Dialogue (after):**
 
-> **Kade:** Got it. Imra's file. And a note: 'Halberd - core delivery #4'.
+> **Ryan:** Got it. Imra's file. And a note: 'Halberd - core delivery #4'.
 > **Pell:** Halberd? Who are they?
 
 ### Mission 5.3 - Burn Notice
@@ -370,8 +370,8 @@ _Orla Quill's betrayal is real. Kade splits from Rustjaw and is hunted by everyo
 
 **Dialogue (before):**
 
-> **Juno:** Kade, three stars! Cinder Yard is the only place with a back tunnel!
-> **Kade:** Hold on, Juno.
+> **Juno:** Ryan, three stars! Cinder Yard is the only place with a back tunnel!
+> **Ryan:** Hold on, Juno.
 
 **Dialogue (after):**
 
@@ -394,7 +394,7 @@ _Detective Sora Lind approaches with a deal: help her expose the core trade._
 
 > **Lind:** Detective Sora Lind. You know me from your rap sheet. I know you from the core files.
 > **Lind:** Evidence drives in my own precinct. Take them before my captain wipes them.
-> **Kade:** You're asking me to rob the police?
+> **Ryan:** You're asking me to rob the police?
 > **Lind:** I'm asking you to save them from themselves.
 
 **Dialogue (after):**
@@ -413,7 +413,7 @@ _Detective Sora Lind approaches with a deal: help her expose the core trade._
 **Dialogue (before):**
 
 > **Lind:** Captain Brecht found out. He's sending everything. Four stars.
-> **Kade:** Cheers, detective.
+> **Ryan:** Cheers, detective.
 
 **Dialogue (after):**
 
@@ -424,14 +424,14 @@ _Detective Sora Lind approaches with a deal: help her expose the core trade._
 - **Start location:** Civic Watch Precinct 4
 - **Objective:** Escort Detective Lind to Oasis Gardens.
 - **Success condition:** Lind arrives alive.
-- **Fail condition:** Lind or Kade dies.
+- **Fail condition:** Lind or Ryan dies.
 - **Reward:** $6,000
 - **Unlocks:** Chapter 7
 
 **Dialogue (before):**
 
 > **Lind:** Brecht's cars are everywhere. Take me to Oasis Gardens. There's a witness waiting.
-> **Kade:** Seatbelt.
+> **Ryan:** Seatbelt.
 
 **Dialogue (after):**
 
@@ -453,7 +453,7 @@ _A private army, a hum in the air, and a relay that listens to the whole city._
 **Dialogue (before):**
 
 > **Lind:** Convoy leaving the Foundry. Black trucks. Stop one and we get a manifest.
-> **Kade:** Stop. As in, politely?
+> **Ryan:** Stop. As in, politely?
 
 **Dialogue (after):**
 
@@ -464,14 +464,14 @@ _A private army, a hum in the air, and a relay that listens to the whole city._
 - **Start location:** Halberd Depot
 - **Objective:** Eliminate depot guards and steal 3 energy cores.
 - **Success condition:** Defeat guards and collect 3 cores.
-- **Fail condition:** Kade is taken down.
+- **Fail condition:** Ryan is taken down.
 - **Reward:** $7,000 + Drum SMG (press 2)
 - **Unlocks:** Drum SMG, Mission 7.3
 
 **Dialogue (before):**
 
 > **Lind:** Halberd Depot is where they hold cores before launch. Take three.
-> **Kade:** Armed guards, military hardware. Fine. Why not.
+> **Ryan:** Armed guards, military hardware. Fine. Why not.
 
 **Dialogue (after):**
 
@@ -489,7 +489,7 @@ _A private army, a hum in the air, and a relay that listens to the whole city._
 **Dialogue (before):**
 
 > **Juno:** The cores hum at one frequency. If I tune a relay, I can track every core in the city.
-> **Kade:** How long?
+> **Ryan:** How long?
 > **Juno:** Ninety seconds. Don't let anyone touch it.
 
 **Dialogue (after):**
@@ -498,7 +498,7 @@ _A private army, a hum in the air, and a relay that listens to the whole city._
 
 ## Chapter 8: Core Fever
 
-_The cores are the engine of a plan. Kade fights to cut Halberd's supply and shake Glassline's last hold on him._
+_The cores are the engine of a plan. Ryan fights to cut Halberd's supply and shake Glassline's last hold on him._
 
 ### Mission 8.1 - Cold Fusion
 
@@ -512,7 +512,7 @@ _The cores are the engine of a plan. Kade fights to cut Halberd's supply and sha
 **Dialogue (before):**
 
 > **Juno:** Ironbell is shipping out the last six cores tonight. Grab them first.
-> **Kade:** In 100 seconds?
+> **Ryan:** In 100 seconds?
 > **Juno:** I believe in you. Mostly.
 
 **Dialogue (after):**
@@ -531,7 +531,7 @@ _The cores are the engine of a plan. Kade fights to cut Halberd's supply and sha
 **Dialogue (before):**
 
 > **Lind:** Halberd driver circuit. Beat them and their reputation drops.
-> **Kade:** I thought Halberd were soldiers.
+> **Ryan:** I thought Halberd were soldiers.
 > **Lind:** They're soldiers who drive well.
 
 **Dialogue (after):**
@@ -549,8 +549,8 @@ _The cores are the engine of a plan. Kade fights to cut Halberd's supply and sha
 
 **Dialogue (before):**
 
-> **Vexley:** Mr Marrow. Halberd is at my doors. We're on the same side tonight.
-> **Kade:** Don't confuse tonight with forever.
+> **Vexley:** Ryan. Halberd is at my doors. We're on the same side tonight.
+> **Ryan:** Don't confuse tonight with forever.
 > **Vexley:** Never.
 
 **Dialogue (after):**
@@ -559,7 +559,7 @@ _The cores are the engine of a plan. Kade fights to cut Halberd's supply and sha
 
 ## Chapter 9: Skyhook
 
-_Halberd has Imra. Kade pushes to the space elevator to get her back._
+_Halberd has Imra. Ryan pushes to the space elevator to get her back._
 
 ### Mission 9.1 - Gravity Well
 
@@ -573,7 +573,7 @@ _Halberd has Imra. Kade pushes to the space elevator to get her back._
 **Dialogue (before):**
 
 > **Juno:** Halberd has Imra! They're moving her to Skyhook!
-> **Kade:** Then so am I.
+> **Ryan:** Then so am I.
 
 **Dialogue (after):**
 
@@ -584,14 +584,14 @@ _Halberd has Imra. Kade pushes to the space elevator to get her back._
 - **Start location:** Skyhook Terminal
 - **Objective:** Eliminate Halberd troopers outside Skyhook.
 - **Success condition:** Eliminate all troopers.
-- **Fail condition:** Kade is taken down.
+- **Fail condition:** Ryan is taken down.
 - **Reward:** $10,000
 - **Unlocks:** Mission 9.3
 
 **Dialogue (before):**
 
-> **Ruun:** Mr Marrow. You're early. Walkers, clean the yard.
-> **Kade:** Eight guards. No problem.
+> **Ruun:** Ryan. You're early. Walkers, clean the yard.
+> **Ryan:** Eight guards. No problem.
 
 **Dialogue (after):**
 
@@ -608,13 +608,13 @@ _Halberd has Imra. Kade pushes to the space elevator to get her back._
 
 **Dialogue (before):**
 
-> **Imra:** Kade? You came.
-> **Kade:** Always. Come on, we're leaving.
+> **Imra:** Ryan? You came.
+> **Ryan:** Always. Come on, we're leaving.
 
 **Dialogue (after):**
 
 > **Imra:** They told me they were collecting cores to power something in orbit. Meridian.
-> **Kade:** We'll talk later. For now, you're alive.
+> **Ryan:** We'll talk later. For now, you're alive.
 
 ## Chapter 10: Cinderlight
 
@@ -632,27 +632,27 @@ _Orla's last lap, the Syndicate's last stand, and the night Nova Kestrel burns b
 **Dialogue (before):**
 
 > **Orla:** One last race. Win, and I give you the Halberd access codes.
-> **Kade:** And if I lose?
+> **Ryan:** And if I lose?
 > **Orla:** Then you never leave Lowrail.
 
 **Dialogue (after):**
 
 > **Orla:** You win, kid. Codes are yours. I'm sorry.
-> **Kade:** Sorry doesn't pay for Rustjaw.
+> **Ryan:** Sorry doesn't pay for Rustjaw.
 
 ### Mission 10.2 - Glass Break
 
 - **Start location:** Glassline Tower
 - **Objective:** Fight through Vexley's last guard to take the tower.
 - **Success condition:** Eliminate the guards.
-- **Fail condition:** Kade is taken down.
+- **Fail condition:** Ryan is taken down.
 - **Reward:** $15,000
 - **Unlocks:** Mission 10.3
 
 **Dialogue (before):**
 
 > **Vexley:** You think you've won? I own this city's debt.
-> **Kade:** Not tonight.
+> **Ryan:** Not tonight.
 
 **Dialogue (after):**
 
@@ -663,20 +663,20 @@ _Orla's last lap, the Syndicate's last stand, and the night Nova Kestrel burns b
 - **Start location:** Pier Nine
 - **Objective:** Hold Pier Nine for 120 seconds while Juno overloads the core array, then run for Skyhook.
 - **Success condition:** Survive 120s, then reach Skyhook.
-- **Fail condition:** Pier falls or Kade dies.
+- **Fail condition:** Pier falls or Ryan dies.
 - **Reward:** $25,000 + THE END (free roam continues)
 - **Unlocks:** Ending, Free Roam
 
 **Dialogue (before):**
 
 > **Juno:** Overload in two minutes! Hold the pier!
-> **Kade:** And then?
+> **Ryan:** And then?
 > **Juno:** Then we run. Fast. Very fast.
 
 **Dialogue (after):**
 
 > **Imra:** Look at the sky...
-> **Kade:** Cinderlight. Every debt burns bright.
+> **Ryan:** Cinderlight. Every debt burns bright.
 
 ---
 Total chapters: 10. Total missions: 30.
